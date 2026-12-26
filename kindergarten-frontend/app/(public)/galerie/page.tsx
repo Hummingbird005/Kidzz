@@ -1,8 +1,6 @@
-import Link from "next/link";
-import { EmptyState, Pagination, PageHero, Section } from "@/components/ui/Section";
+import { Choices, EmptyState, Pagination, PageHero, Section, withoutGrupa } from "@/components/ui/Section";
 import { VisitCta } from "@/features/public/VisitCta";
 import { GalleryCard } from "@/features/public/cards";
-import { cx } from "@/lib/format";
 import { api } from "@/services/server";
 import type { GalleryCard as Gallery, GroupCard, Paged } from "@/types";
 
@@ -24,21 +22,16 @@ export default async function Galleries({ searchParams }: { searchParams: Promis
   ]);
 
   const chips = (label: string, key: "grupa" | "categorie", options: [string, string][]) => options.length > 0 && (
-    <nav aria-label={label} className="mb-3 flex flex-wrap items-center gap-2">
-      <span className="mr-1 w-20 text-muted">{label}:</span>
-      {[["", "Toate"] as [string, string], ...options].map(([value, text]) => {
-        const active = (filter[key] ?? "") === value;
-        return <Link key={value} href={link({ ...filter, [key]: value, pagina: undefined })} aria-current={active ? "true" : undefined}
-          className={cx("rounded-full px-4 py-2 font-medium border border-ink/25", active ? "border-ink bg-ink text-white" : "bg-white hover:border-ink")}>{text}</Link>;
-      })}
-    </nav>
+    <Choices label={label} items={[["", "Toate"] as [string, string], ...options].map(([value, text]) => ({
+      href: link({ ...filter, [key]: value, pagina: undefined }), text, active: (filter[key] ?? "") === value,
+    }))} />
   );
 
   return (
     <>
       <PageHero title="Galerie foto-video" text="Fotografiile sunt publicate numai cu acordul părinților." mascot="Butterfly" tone="bg-pink" />
       <Section>
-        {chips("Grupa", "grupa", groups.map((g) => [g.slug, g.name]))}
+        {chips("Grupa", "grupa", groups.map((g) => [g.slug, withoutGrupa(g.name)]))}
         {chips("Categorie", "categorie", categories.map((c) => [c, c]))}
         <div className="mt-8">
           {data.items.length === 0

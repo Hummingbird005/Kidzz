@@ -1,13 +1,17 @@
-import { Mascot } from "@/components/illustrations/Mascot";
+import type { CSSProperties } from "react";
 import { Heading, PageHero, Section } from "@/components/ui/Section";
 import { VisitCta } from "@/features/public/VisitCta";
-import { lines } from "@/lib/format";
+import { cx, lines } from "@/lib/format";
 import { getSettings } from "@/services/server";
 
 export const metadata = { title: "Despre noi", alternates: { canonical: "/despre-noi" } };
 
+const paints = ["butter", "mint", "pink", "sky", "peach", "lavender"];
+
 export default async function About() {
   const s = await getSettings();
+  const values = lines(s["about.values"]);
+  const oneRow = values.length <= 6;
   const photos = [s["about.image1"], s["about.image2"]].filter(Boolean);
   return (
     <>
@@ -30,18 +34,20 @@ export default async function About() {
           </div>
         </Section>
       )}
-      <section className="bg-brand py-14 text-white sm:py-20">
-        <div className="container-page">
-          <Heading title="Valorile noastre" />
-          <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-            {lines(s["about.values"]).map((v, i) => (
-              <li key={v} className="flex items-center gap-5 border-t border-white/30 py-5">
-                <Mascot kind={(["Bee", "Butterfly", "Ladybug", "Bunny", "Bear"] as const)[i % 5]} className="size-16 shrink-0" />
-                <h3 className="text-2xl">{v}</h3>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="bg-sky-soft pt-14 sm:pt-20">
+        <div className="container-page"><Heading title="Valorile noastre" /></div>
+        {/* Alphabet blocks, each showing the first letter of its value. Every item carries its piece of shelf, so rows can wrap;
+            on wide screens up to six stand in one row, lined up with the page, on a single shelf. */}
+        <ul className={cx("grid grid-cols-2 sm:grid-cols-3", oneRow ? "mx-auto max-w-7xl lg:flex lg:justify-between lg:px-8" : "lg:grid-cols-4")}>
+          {values.map((v, i) => (
+            <li key={v} className={cx("flex flex-col items-center justify-end pt-6", oneRow && "lg:items-start")}>
+              <h3 className="mb-4 px-2 text-center text-xl sm:text-2xl lg:px-0">{v}</h3>
+              <span aria-hidden className="toy-block mr-[9px] grid size-24 place-items-center rounded-lg font-display text-6xl font-bold sm:size-32 sm:text-7xl" style={{ "--c": `var(--color-${paints[i % paints.length]})` } as CSSProperties}>{v.charAt(0).toUpperCase()}</span>
+              <span aria-hidden className={cx("shelf block w-full", oneRow && "lg:hidden")} />
+            </li>
+          ))}
+        </ul>
+        {oneRow && <div aria-hidden className="shelf max-lg:hidden" />}
       </section>
       <VisitCta />
     </>

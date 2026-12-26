@@ -15,6 +15,7 @@ export default async function Groups() {
         <div className="container-page max-lg:pb-14">
           {groups.length === 0 ? <div className="pb-14"><EmptyState title="Grupele vor apărea în curând" /></div> : <GroupSteps groups={groups} />}
         </div>
+        {groups.length > 0 && <div aria-hidden className="shelf max-lg:hidden" />}
       </section>
       <VisitCta />
     </>

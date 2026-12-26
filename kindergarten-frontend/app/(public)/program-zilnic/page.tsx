@@ -1,9 +1,7 @@
-import Link from "next/link";
-import { EmptyState, PageHero, Section } from "@/components/ui/Section";
+import { Choices, EmptyState, PageHero, Section, withoutGrupa } from "@/components/ui/Section";
 import { VisitCta } from "@/features/public/VisitCta";
 import { DayStory } from "@/features/public/DayStory";
 import { Timeline } from "@/features/public/Timeline";
-import { cx } from "@/lib/format";
 import { api } from "@/services/server";
 import type { GroupCard, Schedule } from "@/types";
 
@@ -16,15 +14,14 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const schedule = await api<Schedule | null>(`schedules${selected ? `?groupId=${selected.id}` : ""}`);
   return (
     <>
-      <PageHero title="Programul zilnic" text="Rutina oferă siguranță, iar joaca umple fiecare ceas cu bucurie." mascot="Bee" tone="bg-butter" />
+      <PageHero title="Program zilnic" text="Rutina oferă siguranță, iar joaca umple fiecare ceas cu bucurie." mascot="Bee" tone="bg-butter" />
       <Section>
         {groups.length > 0 && (
-          <nav aria-label="Alege grupa" className="mb-8 flex flex-wrap gap-2">
-            {[{ slug: "", name: "Program general" }, ...groups].map((g) => (
-              <Link key={g.slug} href={g.slug ? `/program-zilnic?grupa=${g.slug}` : "/program-zilnic"} aria-current={(selected?.slug ?? "") === g.slug ? "true" : undefined}
-                className={cx("rounded-full px-4 py-2 font-medium border border-ink/25", (selected?.slug ?? "") === g.slug ? "border-ink bg-ink text-white" : "bg-white")}>{g.name}</Link>
-            ))}
-          </nav>
+          <div className="mb-8">
+            <Choices label="Grupa" items={[{ slug: "", name: "Program general" }, ...groups].map((g) => ({
+              href: g.slug ? `/program-zilnic?grupa=${g.slug}` : "/program-zilnic", text: withoutGrupa(g.name), active: (selected?.slug ?? "") === g.slug,
+            }))} />
+          </div>
         )}
         {selected && schedule?.isGeneral && <p className="mb-6 text-lg text-muted">{selected.name} urmează programul general.</p>}
         {!schedule || schedule.activities.length === 0 ? <EmptyState title="Programul va fi publicat în curând" mascot="Bee" /> : (

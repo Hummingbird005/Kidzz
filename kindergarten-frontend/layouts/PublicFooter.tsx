@@ -26,8 +26,8 @@ export function PublicFooter({ settings }: { settings: Settings }) {
               <li className="flex gap-3"><Clock className="size-5 shrink-0 text-butter" aria-hidden />{settings["contact.hours"]}</li>
             </ul>
           </div>
-          <nav aria-label="Linkuri rapide">
-            <h2 className="mb-4 text-xl">Linkuri rapide</h2>
+          <nav aria-label="Pe site">
+            <h2 className="mb-4 text-xl">Pe site</h2>
             <ul className="grid grid-cols-2 gap-2 text-white/80">
               {[...nav, { href: "/contact", label: "Contact" }].map((i) => <li key={i.href}><Link className="hover:text-white hover:underline" href={i.href}>{i.label}</Link></li>)}
             </ul>

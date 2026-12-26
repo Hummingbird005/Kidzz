@@ -8,6 +8,10 @@ Idee: **jucării din lemn vopsit**. Câmpuri mari de culoare, forme simple, text
 - **Compoziție:** benzi pe toată lățimea, conținut până la 80rem, aliniere la stânga, linii subțiri între rânduri în locul cardurilor cu umbră.
 - **Forme:** carduri de 1.25rem, câmpuri de 0.75rem, butoane rotunjite complet. Fără gradiente, sticlă sau pete difuze.
 - **Personaje** (`components/illustrations/Mascot.tsx`): Albinuța, Fluturașul, Buburuza, Iepurașul, Ursulețul. Stau pe marginea unei benzi sau pe un bloc.
+- **Raftul** (`.shelf`): elementul care leagă paginile. Personajele, treptele grupelor și cuburile cu litere stau mereu pe el; nimic nu plutește
+  și nimic nu este tăiat la margine.
+- **Liste, nu carduri în carduri:** programa, noutățile, evenimentele și programul zilei sunt rânduri cu linii subțiri. Textul curent are cel puțin 1rem.
+- **Texte:** fără săgeți în butoane și linkuri; numele din meniu este același cu titlul paginii.
 - **Mișcare:** curcubeul se construiește la încărcare; povestea zilei; restul doar însoțește. Conținutul nu este ascuns în așteptarea animației.
   Totul respectă `prefers-reduced-motion`. GSAP nu este folosit: nicio animație de aici nu îl justifică.
 

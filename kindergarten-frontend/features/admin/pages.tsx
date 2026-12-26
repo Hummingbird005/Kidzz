@@ -156,12 +156,13 @@ export function MediaLibraryPage() {
     if (await act(async () => { for (const id of selected) await request("DELETE", `admin/media/${id}`); }, "Fișierele au fost șterse.")) setSelected([]);
   };
 
+  const tabs = can("approve") && <Tabs tabs={[["files", "Fotografii și videoclipuri"], ["consents", "Consimțăminte"]]} value={tab} onChange={setTab} />;
   return (
     <>
-      {can("approve") && <Tabs tabs={[["files", "Fotografii și videoclipuri"], ["consents", "Consimțăminte"]]} value={tab} onChange={setTab} />}
-      {tab === "consents" ? <Consents /> : (
+      {tab === "consents" ? <Consents tabs={tabs} /> : (
         <>
           <PageTitle title="Bibliotecă media" text="Fișierele noi sunt în așteptare. Publicarea necesită aprobare și, dacă apar copii, consimțământ valabil pentru fiecare." />
+          {tabs}
           <Uploader />
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <select className="input !w-auto" aria-label="Tip" value={kind} onChange={(e) => { setKind(e.target.value); setPage(1); }}><option value="">Toate tipurile</option><option value="Image">Fotografii</option><option value="Video">Videoclipuri</option><option value="Document">PDF</option></select>

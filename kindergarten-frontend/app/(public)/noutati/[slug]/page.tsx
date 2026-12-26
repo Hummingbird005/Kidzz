@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero, Section } from "@/components/ui/Section";
+import { VisitCta } from "@/features/public/VisitCta";
 import { Photo } from "@/features/public/cards";
 import { formatDate } from "@/lib/format";
 import { api, siteUrl } from "@/services/server";
@@ -27,17 +28,18 @@ export default async function AnnouncementPage(props: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PageHero title={a.card.title} mascot="Ladybug" tone="bg-butter">
-        <p className="mt-4 font-medium"><time dateTime={a.card.publishedAt}>{formatDate(a.card.publishedAt)}</time>{a.authorName && ` · ${a.authorName}`}</p>
+        <p className="mt-4 text-lg"><time dateTime={a.card.publishedAt}>{formatDate(a.card.publishedAt)}</time>{a.authorName && <span className="ml-5">{a.authorName}</span>}</p>
       </PageHero>
       <Section>
-        <article className="mx-auto max-w-3xl">
+        <article className="max-w-3xl">
           {a.card.image && <Photo image={a.card.image} thumb={false} eager className="mb-8 w-full rounded-[1.25rem]" />}
-          <p className="mb-6 text-xl font-semibold">{a.card.summary}</p>
+          <p className="mb-6 text-2xl font-semibold leading-snug">{a.card.summary}</p>
           {/* Sanitised on the server with an allow-list before it is stored. */}
           <div className="prose-kg" dangerouslySetInnerHTML={{ __html: a.contentHtml }} />
           <Link href="/noutati" className="btn-secondary mt-8">Toate noutățile</Link>
         </article>
       </Section>
+      <VisitCta />
     </>
   );
 }

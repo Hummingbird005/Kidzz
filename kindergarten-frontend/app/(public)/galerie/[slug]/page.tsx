@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, PageHero, Section } from "@/components/ui/Section";
+import { VisitCta } from "@/features/public/VisitCta";
 import { PhotoGrid, VideoList } from "@/features/public/Media";
 import { api } from "@/services/server";
 import type { GalleryDetail } from "@/types";
@@ -31,6 +32,7 @@ export default async function GalleryPage(props: Props) {
         {images.length > 0 && <PhotoGrid photos={images} />}
         {videos.length > 0 && <div className="mt-10"><VideoList videos={videos} /></div>}
       </Section>
+      <VisitCta />
     </>
   );
 }
