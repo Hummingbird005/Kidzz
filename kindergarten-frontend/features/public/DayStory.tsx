@@ -48,7 +48,7 @@ export function DayStory({ activities }: { activities: ScheduleActivity[] }) {
   const night = current.icon === "moon";
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-[2.5rem] bg-white shadow-lift ring-1 ring-ink/5">
+    <div ref={ref} className="overflow-hidden rounded-[1.25rem] border border-ink/12 bg-white text-ink">
       <div className={cx("relative h-[26rem] overflow-hidden bg-gradient-to-b transition-colors duration-1000 sm:h-[30rem]", sky(current.startTime, current.icon))}>
         {/* Sun (or moon) crossing the sky as the day goes on. */}
         <motion.span aria-hidden className={cx("absolute size-20 rounded-full", night ? "bg-white shadow-[0_0_50px_#fff]" : "bg-amber-300 shadow-[0_0_60px_#ffd45c]")}
@@ -72,10 +72,10 @@ export function DayStory({ activities }: { activities: ScheduleActivity[] }) {
               <Mascot kind={cast[index % cast.length]} className="anim-bob w-36 sm:w-56" />
             </motion.div>
             <motion.div initial={{ y: 40, scale: 0.92 }} animate={{ y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 120, damping: 13, delay: 0.1 }}
-              className="glass w-full max-w-sm p-5 sm:mb-8 sm:p-6">
-              <p className="flex items-center gap-3 font-extrabold text-violet">
-                <span className="grid size-11 place-items-center rounded-2xl bg-butter text-ink"><Icon name={current.icon} className="size-6" /></span>
-                <span className="font-display text-3xl">{hhmm(current.startTime)}</span>
+              className="w-full max-w-sm rounded-[1.25rem] bg-white p-5 sm:mb-8 sm:p-6">
+              <p className="flex items-center gap-3 text-brand">
+                <span className="grid size-11 place-items-center rounded-xl bg-butter text-ink"><Icon name={current.icon} className="size-6" /></span>
+                <span className="font-display text-4xl font-bold">{hhmm(current.startTime)}</span>
               </p>
               <h3 className="mt-2 text-2xl">{current.title}</h3>
               <p className="mt-1 text-muted">{current.description}</p>
@@ -86,7 +86,7 @@ export function DayStory({ activities }: { activities: ScheduleActivity[] }) {
 
       <div className="flex items-center gap-3 p-4">
         <button type="button" onClick={() => setChosen(!playing)} aria-label={playing ? "Oprește povestea" : "Pornește povestea"}
-          className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-violet text-white hover:bg-violet-dark">
+          className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-brand text-white hover:bg-brand-dark">
           {playing ? <Pause className="size-5" aria-hidden /> : <Play className="size-5" aria-hidden />}
         </button>
         <ol className="flex flex-1 gap-1.5">
@@ -95,8 +95,8 @@ export function DayStory({ activities }: { activities: ScheduleActivity[] }) {
               <button type="button" onClick={() => setIndex(i)} aria-current={i === index ? "step" : undefined}
                 aria-label={`${hhmm(a.startTime)} ${a.title}`} className="block w-full cursor-pointer py-3">
                 <span className="block h-2 overflow-hidden rounded-full bg-lavender">
-                  {i < index && <span className="block h-full bg-violet" />}
-                  {i === index && <motion.span key={`${index}-${running}`} className="block h-full origin-left bg-violet"
+                  {i < index && <span className="block h-full bg-brand" />}
+                  {i === index && <motion.span key={`${index}-${running}`} className="block h-full origin-left bg-brand"
                     initial={{ scaleX: running ? 0 : 1 }} animate={{ scaleX: 1 }} transition={{ duration: running ? SECONDS : 0, ease: "linear" }} />}
                 </span>
               </button>

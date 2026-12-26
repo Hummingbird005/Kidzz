@@ -26,12 +26,12 @@ export default async function AnnouncementPage(props: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <PageHero title={a.card.title} mascot="Ladybug" tone="bg-butter-soft">
-        <p className="mt-4 font-bold text-muted"><time dateTime={a.card.publishedAt}>{formatDate(a.card.publishedAt)}</time>{a.authorName && ` · ${a.authorName}`}</p>
+      <PageHero title={a.card.title} mascot="Ladybug" tone="bg-butter">
+        <p className="mt-4 font-medium"><time dateTime={a.card.publishedAt}>{formatDate(a.card.publishedAt)}</time>{a.authorName && ` · ${a.authorName}`}</p>
       </PageHero>
       <Section>
         <article className="mx-auto max-w-3xl">
-          {a.card.image && <Photo image={a.card.image} thumb={false} eager className="mb-8 w-full rounded-[2rem] shadow-soft" />}
+          {a.card.image && <Photo image={a.card.image} thumb={false} eager className="mb-8 w-full rounded-[1.25rem]" />}
           <p className="mb-6 text-xl font-semibold">{a.card.summary}</p>
           {/* Sanitised on the server with an allow-list before it is stored. */}
           <div className="prose-kg" dangerouslySetInnerHTML={{ __html: a.contentHtml }} />

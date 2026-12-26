@@ -72,7 +72,7 @@ export function Galleries() {
       <ResourcePage title="Galerii" endpoint="galleries" singular="galerie" statusFilter
         text="O fotografie apare public doar dacă galeria este publică și publicată, iar fotografia este aprobată și are consimțământ."
         columns={[
-          { label: "Titlu", sort: "title", render: (r) => <Link className="font-extrabold text-violet hover:underline" href={`/admin/galerii/${r.id}`}>{r.title}</Link> },
+          { label: "Titlu", sort: "title", render: (r) => <Link className="font-bold text-brand hover:underline" href={`/admin/galerii/${r.id}`}>{r.title}</Link> },
           groupColumn, { label: "Conținut", render: (r) => `${r.imageCount} foto · ${r.videoCount} video` },
           { label: "Acces", render: (r) => <Badge value={r.visibility} /> }, status,
         ]}
@@ -96,7 +96,7 @@ export function Announcements() {
   return (
     <ResourcePage title="Anunțuri" endpoint="announcements" singular="anunț" statusFilter
       columns={[
-        { label: "Titlu", sort: "title", render: (r) => <><strong>{r.title}</strong>{r.isImportant && <span className="ml-2 rounded-full bg-peach px-2 text-xs font-extrabold">Important</span>}</> },
+        { label: "Titlu", sort: "title", render: (r) => <><strong>{r.title}</strong>{r.isImportant && <span className="ml-2 rounded-full bg-peach px-2 text-xs font-bold">Important</span>}</> },
         { label: "Publicat", sort: "publishedat", render: (r) => (r.publishedAt ? formatStamp(r.publishedAt) : "—") },
         { label: "Autor", render: (r) => r.authorName }, status,
       ]}
@@ -121,7 +121,7 @@ export function Schedules() {
       <ResourcePage title="Orar" endpoint="schedules" singular="orar" statusFilter
         text="Un singur orar general, plus câte unul opțional pentru fiecare grupă."
         columns={[
-          { label: "Nume", render: (r) => <Link className="font-extrabold text-violet hover:underline" href={`/admin/orar/${r.id}`}>{r.name}</Link> },
+          { label: "Nume", render: (r) => <Link className="font-bold text-brand hover:underline" href={`/admin/orar/${r.id}`}>{r.name}</Link> },
           { label: "Grupa", render: (r) => r.groupName ?? "General" }, { label: "Activități", render: (r) => r.activityCount }, status,
         ]}
         rowActions={(r) => <Link className="btn-secondary btn-sm" href={`/admin/orar/${r.id}`}><CalendarClock className="size-4" aria-hidden />Activități</Link>}
@@ -137,7 +137,7 @@ export function Schedules() {
 export function ScheduleActivities({ id }: { id: number }) {
   return (
     <>
-      <Link href="/admin/orar" className="mb-3 inline-block font-bold text-violet underline">← Înapoi la orare</Link>
+      <Link href="/admin/orar" className="mb-3 inline-block font-bold text-brand underline">← Înapoi la orare</Link>
       <ResourcePage title="Activitățile din orar" endpoint="schedule-activities" singular="activitate"
         params={{ parentId: String(id) }} extra={{ dailyScheduleId: id }}
         onReorder={(ids) => request("PUT", `admin/schedule-activities/order/${id}`, ids)}
@@ -165,7 +165,7 @@ export function Curriculum() {
       <WithLookups>{(l) => tab === "programs" ? (
         <ResourcePage key="p" title="Programă educațională" endpoint="programs" singular="program" statusFilter
           columns={[
-            { label: "Titlu", sort: "title", render: (r) => <Link className="font-extrabold text-violet hover:underline" href={`/admin/programa/${r.id}`}>{r.title}</Link> },
+            { label: "Titlu", sort: "title", render: (r) => <Link className="font-bold text-brand hover:underline" href={`/admin/programa/${r.id}`}>{r.title}</Link> },
             { label: "Perioada", sort: "periodstart", render: (r) => (r.periodStart ? `${formatDate(r.periodStart)}${r.periodEnd ? ` – ${formatDate(r.periodEnd)}` : ""}` : "—") },
             { label: "Activități", render: (r) => r.activityCount }, status,
           ]}
@@ -198,7 +198,7 @@ export function Curriculum() {
 export function ProgramActivities({ id }: { id: number }) {
   return (
     <>
-      <Link href="/admin/programa" className="mb-3 inline-block font-bold text-violet underline">← Înapoi la programe</Link>
+      <Link href="/admin/programa" className="mb-3 inline-block font-bold text-brand underline">← Înapoi la programe</Link>
       <WithLookups>{(l) => (
         <ResourcePage title="Activitățile programului" endpoint="activities" singular="activitate" params={{ parentId: String(id) }} extra={{ programId: id }}
           columns={[{ label: "Titlu", render: (r) => <strong>{r.title}</strong> }, { label: "Domeniu", render: (r) => r.categoryName }, { label: "Ordine", render: (r) => r.sortOrder }]}
@@ -243,7 +243,7 @@ export function Documents() {
     <ResourcePage title="Documente" endpoint="documents" singular="document" statusFilter
       text="Un document apare public după ce este publicat, iar fișierul PDF este aprobat în biblioteca media."
       columns={[
-        { label: "Titlu", render: (r) => <a className="font-extrabold text-violet underline" href={r.url} target="_blank" rel="noopener">{r.title}</a> },
+        { label: "Titlu", render: (r) => <a className="font-bold text-brand underline" href={r.url} target="_blank" rel="noopener">{r.title}</a> },
         { label: "Fișier", render: (r) => <Badge value={r.cleared ? "Approved" : "Pending"} /> }, status,
       ]}
       fields={[

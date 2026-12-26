@@ -127,10 +127,11 @@ export const mascotTheme: Record<Kind, { bg: string; soft: string; name: string 
   Bear: { bg: "bg-peach", soft: "bg-peach-soft", name: "Ursulețul" },
 };
 
-export function Mascot({ kind, className, title }: { kind: Kind; className?: string; title?: string }) {
+export function Mascot({ kind, className, title, ...box }:
+  { kind: Kind; className?: string; title?: string; x?: number; y?: number; width?: number; height?: number }) {
   const Character = characters[kind] ?? Bee;
   return (
-    <svg viewBox="0 0 200 200" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+    <svg {...box} viewBox="0 0 200 200" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       <Character />
     </svg>
   );

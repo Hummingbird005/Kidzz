@@ -20,18 +20,3 @@ export const Flower = ({ className }: Props) => (
     <circle cx="30" cy="30" r="9" fill="#ffd45c" />
   </svg>
 );
-
-export const Rainbow = ({ className }: Props) => (
-  <svg viewBox="0 0 200 110" className={className} aria-hidden fill="none" strokeWidth="13" strokeLinecap="round">
-    {[["#f7a9c4", 90], ["#ffc09f", 76], ["#ffe08a", 62], ["#a8dfc4", 48], ["#a9d3f2", 34]].map(([color, r]) => (
-      <path key={r} stroke={color as string} d={`M${100 - (r as number)} 102 a${r} ${r} 0 0 1 ${(r as number) * 2} 0`} />
-    ))}
-  </svg>
-);
-
-/** Organic divider between two page sections. Colour comes from `text-*`. */
-export const Wave = ({ className }: Props) => (
-  <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className={`block h-10 w-full sm:h-16 ${className ?? ""}`} aria-hidden fill="currentColor">
-    <path d="M0 48C180 8 360 8 560 36s400 44 560 24 240-40 320-32v52H0z" />
-  </svg>
-);

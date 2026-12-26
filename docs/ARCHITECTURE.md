@@ -66,7 +66,7 @@ Modulele CMS sunt descrise declarativ (listă + câmpuri) și randate de o singu
 ## 6. Design system
 
 - Paletă: Cream `#FFFBF3`, Ink `#2D2A4A`, Mint `#BFE8D4`, Sky `#BFE0F7`, Butter `#FFE9A8`, Peach `#FFD3BA`, Lavender `#DCD3F8`, Pink `#F9C9DA`, accent principal Violet `#5B4BB7` (contrast AA pe crem).
-- Tipografie: Nunito pentru titluri și text (are toate diacriticele românești), găzduit local.
+- Tipografie: Gabarito (titluri) și Figtree (text), ambele cu toate diacriticele românești, găzduite local.
 - Componente: butoane „pill”, carduri rotunjite, umbre discrete, despărțitoare organice.
 - Personaje SVG originale cu aceeași construcție: albinuță, fluturaș, buburuză, iepuraș, ursuleț; decor: nor, stea, floare, curcubeu.
 

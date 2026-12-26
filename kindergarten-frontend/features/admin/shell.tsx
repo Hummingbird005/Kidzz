@@ -58,15 +58,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <MeContext.Provider value={me}>
       <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
         <div className="flex items-center justify-between border-b border-ink/10 bg-white px-4 py-3 lg:hidden">
-          <span className="font-display font-extrabold">Administrare</span>
+          <span className="font-display font-bold">Administrare</span>
           <button type="button" aria-expanded={open} aria-label="Meniu" onClick={() => setOpen(!open)}>{open ? <X aria-hidden /> : <Menu aria-hidden />}</button>
         </div>
         <aside className={cx("border-r border-ink/10 bg-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col", open ? "flex flex-col" : "hidden")}>
-          <Link href="/admin" className="flex items-center gap-2 px-4 py-4"><Mascot kind="Bee" className="size-10" /><span className="font-display text-lg font-extrabold">Administrare</span></Link>
+          <Link href="/admin" className="flex items-center gap-2 px-4 py-4"><Mascot kind="Bee" className="size-10" /><span className="font-display text-lg font-bold">Administrare</span></Link>
           <nav aria-label="Meniu administrativ" className="flex-1 overflow-y-auto px-3">
             {menu.filter(([, , , permission]) => !permission || me.permissions.includes(permission)).map(([href, label, Glyph]) => (
               <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
-                className={cx("mb-0.5 flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-bold transition hover:bg-lavender-soft", active(href) && "bg-lavender text-violet-dark")}>
+                className={cx("mb-0.5 flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-bold transition hover:bg-lavender-soft", active(href) && "bg-lavender text-brand-dark")}>
                 <Glyph className="size-4.5" aria-hidden />{label}
               </Link>
             ))}

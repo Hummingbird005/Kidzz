@@ -8,8 +8,8 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   useEffect(() => { if (!ref.current?.open) ref.current?.showModal(); }, []);
   return (
     <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); e.stopPropagation(); onClose(); }}
-      className={cx("anim-rise m-auto max-h-[92dvh] w-[94vw] rounded-3xl bg-cream p-0 text-ink shadow-lift backdrop:bg-ink/50", wide ? "max-w-5xl" : "max-w-2xl")}>
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink/10 bg-cream px-6 py-4">
+      className={cx("anim-rise m-auto max-h-[92dvh] w-[94vw] rounded-3xl bg-paper p-0 text-ink shadow-lift backdrop:bg-ink/50", wide ? "max-w-5xl" : "max-w-2xl")}>
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink/10 bg-paper px-6 py-4">
         <h2 className="text-xl">{title}</h2>
         <button type="button" onClick={onClose} aria-label="Închide" className="cursor-pointer rounded-full p-2 hover:bg-ink/5"><X className="size-5" aria-hidden /></button>
       </div>
@@ -34,7 +34,7 @@ const badges: Record<string, [string, string]> = {
 };
 export function Badge({ value }: { value: string }) {
   const [label, tone] = badges[value] ?? [value, "bg-ink/8"];
-  return <span className={cx("inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-extrabold", tone)}>{label}</span>;
+  return <span className={cx("inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold", tone)}>{label}</span>;
 }
 
 export function Loading() {
@@ -61,7 +61,7 @@ export function Tabs({ tabs, value, onChange }: { tabs: [string, string][]; valu
     <div role="tablist" className="mb-5 flex flex-wrap gap-2">
       {tabs.map(([key, label]) => (
         <button key={key} role="tab" type="button" aria-selected={value === key} onClick={() => onChange(key)}
-          className={cx("cursor-pointer rounded-full px-4 py-1.5 text-sm font-extrabold ring-1 ring-lavender", value === key ? "bg-violet text-white" : "bg-white")}>{label}</button>
+          className={cx("cursor-pointer rounded-full px-4 py-1.5 text-sm font-bold ring-1 ring-lavender", value === key ? "bg-brand text-white" : "bg-white")}>{label}</button>
       ))}
     </div>
   );

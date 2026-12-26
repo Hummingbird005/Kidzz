@@ -16,7 +16,7 @@
 - Playwright: 10/10 fluxuri, inclusiv axe WCAG 2 A/AA pe paginile publice și de administrare, și ecran de 360px.
 - `next build` cu verificare TypeScript; publicare `win-x64`; script de migrare idempotent.
 - Manual: mod Production (cookie `Secure`, `HttpOnly`, `SameSite=Strict`), upload de 120 MB prin proxy.
-- Lighthouse (local, 3 pagini): accesibilitate 100, bune practici 100, SEO 100, performanță 79–87 mobil, 84 desktop (doar acasă). Măsurat înainte de noua pagină principală.
+- Lighthouse (local, pagina principală, după redesign): accesibilitate, bune practici și SEO 100; performanță 82 mobil, 100 desktop.
 
 ## Unde diferă de cerințe
 - Endpoint-urile de administrare sunt sub `/api/v1/admin/…` (separare public/admin).

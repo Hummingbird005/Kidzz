@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { EmptyState, PageHero, Section, VisitCta } from "@/components/ui/Section";
+import { EmptyState, PageHero, Section } from "@/components/ui/Section";
+import { VisitCta } from "@/features/public/VisitCta";
 import { DayStory } from "@/features/public/DayStory";
 import { Timeline } from "@/features/public/Timeline";
 import { cx } from "@/lib/format";
@@ -15,21 +16,21 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const schedule = await api<Schedule | null>(`schedules${selected ? `?groupId=${selected.id}` : ""}`);
   return (
     <>
-      <PageHero title="Programul zilnic" text="Rutina oferă siguranță, iar joaca umple fiecare ceas cu bucurie." mascot="Bee" tone="bg-butter-soft" />
+      <PageHero title="Programul zilnic" text="Rutina oferă siguranță, iar joaca umple fiecare ceas cu bucurie." mascot="Bee" tone="bg-butter" />
       <Section>
         {groups.length > 0 && (
-          <nav aria-label="Alege grupa" className="mb-10 flex flex-wrap justify-center gap-2">
+          <nav aria-label="Alege grupa" className="mb-8 flex flex-wrap gap-2">
             {[{ slug: "", name: "Program general" }, ...groups].map((g) => (
               <Link key={g.slug} href={g.slug ? `/program-zilnic?grupa=${g.slug}` : "/program-zilnic"} aria-current={(selected?.slug ?? "") === g.slug ? "true" : undefined}
-                className={cx("rounded-full px-4 py-1.5 text-sm font-bold ring-1 ring-lavender", (selected?.slug ?? "") === g.slug ? "bg-violet text-white" : "bg-white")}>{g.name}</Link>
+                className={cx("rounded-full px-4 py-2 font-medium border border-ink/25", (selected?.slug ?? "") === g.slug ? "border-ink bg-ink text-white" : "bg-white")}>{g.name}</Link>
             ))}
           </nav>
         )}
-        {selected && schedule?.isGeneral && <p className="mb-6 text-center text-muted">{selected.name} urmează programul general.</p>}
+        {selected && schedule?.isGeneral && <p className="mb-6 text-lg text-muted">{selected.name} urmează programul general.</p>}
         {!schedule || schedule.activities.length === 0 ? <EmptyState title="Programul va fi publicat în curând" mascot="Bee" /> : (
           <>
             <DayStory key={selected?.slug ?? ""} activities={schedule.activities} />
-            <h2 className="mb-8 mt-16 text-center text-3xl">Pe ore</h2>
+            <h2 className="mb-6 mt-16 text-3xl sm:text-[2.75rem]">Pe ore</h2>
             <Timeline activities={schedule.activities} />
           </>
         )}

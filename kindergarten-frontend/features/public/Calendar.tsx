@@ -28,13 +28,13 @@ export function Calendar({ events, today }: { events: EventItem[]; today: string
         <h2 className="text-xl capitalize" aria-live="polite">{title.format(first)}</h2>
         <button type="button" className="btn-secondary btn-sm" onClick={() => setOffset(offset + 1)} aria-label="Luna următoare"><ChevronRight className="size-4" aria-hidden /></button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-xs font-extrabold text-muted">{weekdays.map((d) => <span key={d}>{d}</span>)}</div>
+      <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-muted">{weekdays.map((d) => <span key={d}>{d}</span>)}</div>
       <ol className="mt-1 grid grid-cols-7 gap-1">
         {Array.from({ length: lead }, (_, i) => <li key={`e${i}`} aria-hidden />)}
         {Array.from({ length }, (_, i) => {
           const list = byDay.get(key(i + 1)) ?? [];
           return (
-            <li key={i} className={cx("min-h-12 rounded-xl p-1 text-sm sm:min-h-20", list.length ? "bg-mint-soft" : "bg-ink/3", key(i + 1) === today && "ring-2 ring-violet")}>
+            <li key={i} className={cx("min-h-12 rounded-xl p-1 text-sm sm:min-h-20", list.length ? "bg-mint-soft" : "bg-ink/3", key(i + 1) === today && "ring-2 ring-brand")}>
               <span className="font-bold">{i + 1}</span>
               {list.map((e) => (
                 <a key={e.id} href={`#${e.slug}`} title={e.title} className="mt-0.5 block truncate rounded-md bg-mint px-1 text-xs font-bold">

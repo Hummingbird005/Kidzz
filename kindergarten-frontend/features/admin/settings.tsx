@@ -26,7 +26,7 @@ export function SettingsPage() {
       </PageTitle>
       {[...new Set(data.map((s) => s.section))].map((section) => (
         <fieldset key={section} className="card mb-5 grid gap-4 p-5 md:grid-cols-2">
-          <legend className="float-left mb-2 font-display text-lg font-extrabold md:col-span-2">{section}</legend>
+          <legend className="float-left mb-2 font-display text-lg font-bold md:col-span-2">{section}</legend>
           {data.filter((s) => s.section === section).map((s) => {
             const value = changes[s.key] ?? s.value;
             const preview = changes[s.key] === undefined ? s.preview : previews[s.key];
@@ -94,7 +94,7 @@ export function UsersPage() {
           <tbody>
             {data.map((u) => (
               <tr key={u.id} className="border-t border-ink/5">
-                <td className="px-4 py-3 font-extrabold">{u.displayName}</td><td className="px-4 py-3">{u.email}</td><td className="px-4 py-3">{u.role}</td>
+                <td className="px-4 py-3 font-bold">{u.displayName}</td><td className="px-4 py-3">{u.email}</td><td className="px-4 py-3">{u.role}</td>
                 <td className="px-4 py-3">{u.isActive ? "Activ" : "Dezactivat"}</td>
                 <td className="px-4 py-2 text-right">
                   <button type="button" className="btn-secondary btn-sm" onClick={() => setEditing(u)}>Modifică</button>
@@ -117,12 +117,12 @@ export function UsersPage() {
             {editing.role === "Editor" && (
               <fieldset><legend className="label">Module permise</legend><div className="grid grid-cols-2 gap-2">
                 {modules.map(([key, label]) => (
-                  <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-violet" checked={editing.permissions.includes(key)}
+                  <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-brand" checked={editing.permissions.includes(key)}
                     onChange={(e) => setEditing({ ...editing, permissions: e.target.checked ? [...editing.permissions, key] : editing.permissions.filter((x) => x !== key) })} />{label}</label>
                 ))}
               </div></fieldset>
             )}
-            <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-violet" checked={editing.isActive} onChange={(e) => setEditing({ ...editing, isActive: e.target.checked })} />Cont activ</label>
+            <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-brand" checked={editing.isActive} onChange={(e) => setEditing({ ...editing, isActive: e.target.checked })} />Cont activ</label>
             <div className="flex justify-end gap-3"><button type="button" className="btn-secondary" onClick={() => setEditing(null)}>Renunță</button><button type="submit" className="btn-primary">Salvează</button></div>
           </form>
         </Modal>

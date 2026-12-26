@@ -45,16 +45,16 @@ export function Uploader({ kind, onUploaded }: { kind?: MediaItem["kind"]; onUpl
     <div className="mb-5">
       <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); void upload([...e.dataTransfer.files]); }}
-        className={cx("flex cursor-pointer flex-col items-center gap-1 rounded-3xl border-2 border-dashed p-6 text-center", over ? "border-violet bg-lavender-soft" : "border-lavender bg-white")}>
-        <Upload className="size-7 text-violet" aria-hidden />
-        <span className="font-extrabold">{progress || "Trageți fișierele aici sau apăsați pentru a alege"}</span>
+        className={cx("flex cursor-pointer flex-col items-center gap-1 rounded-3xl border-2 border-dashed p-6 text-center", over ? "border-brand bg-lavender-soft" : "border-lavender bg-white")}>
+        <Upload className="size-7 text-brand" aria-hidden />
+        <span className="font-bold">{progress || "Trageți fișierele aici sau apăsați pentru a alege"}</span>
         <span className="text-xs text-muted">JPG, PNG, WEBP (15 MB) · MP4, WEBM (200 MB) · PDF (20 MB)</span>
         <input type="file" multiple className="sr-only" disabled={!!progress} accept={kind ? accept[kind] : Object.values(accept).join(",")}
           onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ""; }} />
       </label>
       {kind !== "Document" && (
         <label className="mt-2 flex items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4 accent-violet" checked={children} disabled={!can("approve")} onChange={(e) => setChildren(e.target.checked)} />
+          <input type="checkbox" className="size-4 accent-brand" checked={children} disabled={!can("approve")} onChange={(e) => setChildren(e.target.checked)} />
           Fișierele pot surprinde copii (necesită consimțământ pentru publicare)
         </label>
       )}
@@ -67,7 +67,7 @@ export function Thumb({ item, className }: { item: MediaItem; className?: string
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={item.thumbUrl} alt={item.altText || item.title} loading="lazy" className={cx("object-cover", className)} />;
   const Glyph = item.kind === "Video" ? Video : FileText;
-  return <span className={cx("grid place-items-center bg-sky-soft", className)}><Glyph className="size-10 text-violet" aria-hidden /></span>;
+  return <span className={cx("grid place-items-center bg-sky-soft", className)}><Glyph className="size-10 text-brand" aria-hidden /></span>;
 }
 
 export function useMedia(params: Record<string, string>) {
@@ -97,7 +97,7 @@ export function MediaPicker({ kind, multiple, onPick, onClose }:
               const on = selected.some((x) => x.id === m.id);
               return (
                 <li key={m.id}>
-                  <button type="button" aria-pressed={on} onClick={() => toggle(m)} className={cx("card w-full cursor-pointer overflow-hidden text-left", on && "ring-4 !ring-violet")}>
+                  <button type="button" aria-pressed={on} onClick={() => toggle(m)} className={cx("card w-full cursor-pointer overflow-hidden text-left", on && "ring-4 !ring-brand")}>
                     <Thumb item={m} className="aspect-square w-full" />
                     <span className="block truncate px-2 pt-1 text-xs font-bold">{m.title}</span>
                     <span className="block px-2 pb-2"><Badge value={m.approvalStatus} /></span>
@@ -110,7 +110,7 @@ export function MediaPicker({ kind, multiple, onPick, onClose }:
         </>
       )}
       {multiple && (
-        <div className="sticky bottom-0 mt-4 flex justify-end bg-cream py-2">
+        <div className="sticky bottom-0 mt-4 flex justify-end bg-paper py-2">
           <button type="button" className="btn-primary" disabled={!selected.length} onClick={() => onPick(selected)}>Adaugă ({selected.length})</button>
         </div>
       )}

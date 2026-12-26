@@ -20,10 +20,10 @@ export default async function GalleryPage(props: Props) {
   const { gallery, images, videos } = await load(props);
   return (
     <>
-      <PageHero title={gallery.title} text={gallery.description} mascot="Butterfly" tone="bg-pink-soft">
-        <p className="mt-4 flex flex-wrap gap-3 text-sm font-bold">
-          <Link href="/galerie" className="text-violet underline">Toate galeriile</Link>
-          {gallery.groupSlug && <Link href={`/grupe/${gallery.groupSlug}`} className="text-violet underline">{gallery.groupName}</Link>}
+      <PageHero title={gallery.title} text={gallery.description} mascot="Butterfly" tone="bg-pink">
+        <p className="mt-4 flex flex-wrap gap-3 font-semibold">
+          <Link href="/galerie" className="underline">Toate galeriile</Link>
+          {gallery.groupSlug && <Link href={`/grupe/${gallery.groupSlug}`} className="underline">{gallery.groupName}</Link>}
         </p>
       </PageHero>
       <Section>

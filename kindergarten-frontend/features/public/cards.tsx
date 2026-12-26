@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarDays, Images, MapPin, Users, Video } from "lucide-react";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Lift } from "@/animations/motion";
 import { Mascot, mascotTheme } from "@/components/illustrations/Mascot";
 import { ages, cx, dayOf, formatDate, formatDateTime, monthOf, plural } from "@/lib/format";
@@ -12,29 +13,26 @@ export function Photo({ image, className, thumb = true, eager }: { image: Img; c
     loading={eager ? "eager" : "lazy"} decoding="async" className={cx("object-cover", className)} />;
 }
 
-export function GroupCard({ group }: { group: Group }) {
-  const theme = mascotTheme[group.mascot];
+/** Groups as building blocks: on wide screens each older group stands on a taller block. */
+export function GroupSteps({ groups }: { groups: Group[] }) {
+  const sorted = [...groups].sort((a, b) => a.ageFromYears - b.ageFromYears || a.ageToYears - b.ageToYears);
+  const steps = sorted.length <= 6;
   return (
-    <Lift className="h-full">
-      <article className="card group relative flex h-full flex-col overflow-hidden">
-        <div className={cx("relative grid h-44 place-items-center", theme.soft)}>
-          {group.image
-            ? <Photo image={group.image} className="h-full w-full" />
-            : <Mascot kind={group.mascot} className="h-36 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3" />}
-          {group.image && <span className={cx("absolute -bottom-6 right-4 rounded-full p-1.5 ring-4 ring-white", theme.bg)}><Mascot kind={group.mascot} className="size-12" /></span>}
-        </div>
-        <div className="flex flex-1 flex-col p-6">
-          <p className={cx("mb-2 flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-extrabold", theme.bg)}>
-            <Users className="size-4" aria-hidden /> {ages(group.ageFromYears, group.ageToYears)}
-          </p>
-          <h3 className="text-2xl">{group.name}</h3>
-          <p className="mt-2 flex-1 text-muted">{group.shortDescription}</p>
-          <Link href={`/grupe/${group.slug}`} className="mt-4 flex items-center gap-2 font-extrabold text-violet after:absolute after:inset-0">
-            Vezi grupa <span className="sr-only">{group.name}</span><ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-          </Link>
-        </div>
-      </article>
-    </Lift>
+    <ul className={cx("grid gap-4", steps ? "lg:grid-cols-[repeat(var(--n),minmax(0,1fr))] lg:items-end lg:gap-3" : "sm:grid-cols-2 lg:grid-cols-4")}
+      style={{ "--n": sorted.length } as CSSProperties}>
+      {sorted.map((g, i) => (
+        <li key={g.id} className="group relative flex items-stretch lg:block">
+          <Mascot kind={g.mascot} className="relative z-10 -mr-5 w-28 shrink-0 self-center transition-transform duration-300 group-hover:-translate-y-2 lg:mx-auto lg:-mb-5 lg:mr-auto lg:w-4/5 lg:max-w-44" />
+          <article className={cx("flex min-w-0 flex-1 flex-col rounded-[1.25rem] py-5 pl-9 pr-5 lg:min-h-(--h) lg:px-5 lg:pb-6 lg:pt-9", steps && "lg:rounded-b-none", mascotTheme[g.mascot].bg)}
+            style={{ "--h": steps ? `${17 + i * 2.75}rem` : "18rem" } as CSSProperties}>
+            <p className="font-display text-3xl font-bold leading-none lg:text-4xl">{ages(g.ageFromYears, g.ageToYears)}</p>
+            <h3 className="mt-3 text-xl leading-tight"><Link href={`/grupe/${g.slug}`} className="after:absolute after:inset-0 group-hover:underline">{g.name}</Link></h3>
+            <p className="mt-2">{g.shortDescription}</p>
+            {g.image && <Photo image={g.image} className="mt-4 aspect-[4/3] w-full rounded-xl" />}
+          </article>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -49,8 +47,8 @@ export function GalleryCard({ gallery }: { gallery: Gallery }) {
         </div>
         <div className="p-5">
           <h3 className="text-xl"><Link href={`/galerie/${gallery.slug}`} className="after:absolute after:inset-0">{gallery.title}</Link></h3>
-          <p className="mt-1 text-sm font-semibold text-muted">{[gallery.groupName, gallery.category, gallery.publishedAt && formatDate(gallery.publishedAt)].filter(Boolean).join(" · ")}</p>
-          <p className="mt-3 flex gap-4 text-sm font-bold text-violet">
+          <p className="mt-1 text-sm text-muted">{[gallery.groupName, gallery.category, gallery.publishedAt && formatDate(gallery.publishedAt)].filter(Boolean).join(" · ")}</p>
+          <p className="mt-3 flex gap-4 text-sm font-semibold">
             <span className="flex items-center gap-1.5"><Images className="size-4" aria-hidden />{plural(gallery.imageCount, "fotografie", "fotografii")}</span>
             {gallery.videoCount > 0 && <span className="flex items-center gap-1.5"><Video className="size-4" aria-hidden />{plural(gallery.videoCount, "video", "video")}</span>}
           </p>
@@ -60,45 +58,44 @@ export function GalleryCard({ gallery }: { gallery: Gallery }) {
   );
 }
 
-export function AnnouncementCard({ item }: { item: Announcement }) {
+/** Announcements read as a list, because parents scan them by date. */
+export function AnnouncementList({ items }: { items: Announcement[] }) {
   return (
-    <Lift className="h-full">
-      <article className="card group relative flex h-full flex-col overflow-hidden">
-        <div className="h-40 bg-butter-soft">
-          {item.image ? <Photo image={item.image} className="h-full w-full" /> : <div className="grid h-full place-items-center"><Mascot kind="Ladybug" className="h-32" /></div>}
-        </div>
-        <div className="flex flex-1 flex-col p-6">
-          <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-muted">
+    <ul className="border-t-2 border-ink">
+      {items.map((item) => (
+        <li key={item.id} className="group relative grid gap-x-8 gap-y-2 border-b border-ink/15 py-6 sm:grid-cols-[11rem_1fr_auto]">
+          <p className="text-muted">
             <time dateTime={item.publishedAt}>{formatDate(item.publishedAt)}</time>
-            {item.isImportant && <span className="rounded-full bg-peach px-2.5 py-0.5 font-extrabold text-ink">Important</span>}
+            {item.isImportant && <span className="ml-3 rounded-md bg-coral/20 px-2 py-0.5 text-sm font-semibold text-ink sm:ml-0 sm:mt-2 sm:block sm:w-fit">Important</span>}
           </p>
-          <h3 className="mt-2 text-xl">{item.title}</h3>
-          <p className="mt-2 flex-1 text-muted">{item.summary}</p>
-          <Link href={`/noutati/${item.slug}`} className="mt-4 flex items-center gap-2 font-extrabold text-violet after:absolute after:inset-0">
-            Citește mai mult <span className="sr-only">despre {item.title}</span><ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-      </article>
-    </Lift>
+          <div className="max-w-2xl">
+            <h3 className="text-2xl leading-tight"><Link href={`/noutati/${item.slug}`} className="after:absolute after:inset-0 group-hover:underline">{item.title}</Link></h3>
+            <p className="mt-1.5 text-lg text-muted">{item.summary}</p>
+          </div>
+          {item.image ? <Photo image={item.image} className="aspect-[4/3] w-full rounded-xl sm:w-44" />
+            : <ArrowRight className="hidden size-6 self-center transition-transform group-hover:translate-x-1 sm:block" aria-hidden />}
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export function EventCard({ event }: { event: EventItem }) {
   return (
-    <article className="card flex gap-4 p-5 sm:gap-6">
-      <div className="grid size-20 shrink-0 place-content-center rounded-3xl bg-mint text-center">
-        <span className="font-display text-3xl font-extrabold leading-none">{dayOf(event.startsAt)}</span>
-        <span className="text-sm font-extrabold uppercase">{monthOf(event.startsAt)}</span>
+    <article className="flex gap-5 border-b border-ink/15 py-6 sm:gap-8">
+      <div className="grid h-20 w-20 shrink-0 place-content-center rounded-[1.25rem] bg-butter text-center">
+        <span className="font-display text-4xl font-bold leading-none">{dayOf(event.startsAt)}</span>
+        <span className="font-semibold leading-tight">{monthOf(event.startsAt)}</span>
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="text-xl">{event.title}</h3>
-        <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold text-muted">
+        <h3 className="text-2xl leading-tight">{event.title}</h3>
+        <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-muted">
           <span className="flex items-center gap-1.5"><CalendarDays className="size-4" aria-hidden />{formatDateTime(event.startsAt)}</span>
           {event.location && <span className="flex items-center gap-1.5"><MapPin className="size-4" aria-hidden />{event.location}</span>}
           {event.groupName && <span className="flex items-center gap-1.5"><Users className="size-4" aria-hidden />{event.groupName}</span>}
         </p>
-        <p className="mt-2 whitespace-pre-line text-muted">{event.description}</p>
-        {event.image && <Photo image={event.image} className="mt-3 max-h-56 w-full rounded-2xl" />}
+        <p className="mt-2 max-w-2xl whitespace-pre-line">{event.description}</p>
+        {event.image && <Photo image={event.image} className="mt-4 max-h-72 w-full rounded-xl" />}
       </div>
     </article>
   );

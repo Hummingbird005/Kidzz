@@ -58,8 +58,8 @@ export function ContactForm() {
       <input type="text" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" {...register("website")} />
       <div>
         <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" className="mt-0.5 size-5 accent-violet" {...register("consent")} />
-          <span>Sunt de acord cu prelucrarea datelor pentru a primi un răspuns, conform <Link href="/politica-de-confidentialitate" className="font-bold text-violet underline">politicii de confidențialitate</Link>.</span>
+          <input type="checkbox" className="mt-0.5 size-5 accent-brand" {...register("consent")} />
+          <span>Sunt de acord cu prelucrarea datelor pentru a primi un răspuns, conform <Link href="/politica-de-confidentialitate" className="font-bold text-brand underline">politicii de confidențialitate</Link>.</span>
         </label>
         <p className="field-error">{errors.consent?.message}</p>
       </div>

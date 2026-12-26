@@ -38,14 +38,14 @@ export function DashboardPage() {
       <PageTitle title={`Bună, ${me.displayName}!`} text="Privire de ansamblu asupra conținutului." />
       {(d.pendingMedia > 0 || d.unreadMessages > 0) && (
         <div className="mb-5 flex flex-wrap gap-3">
-          {d.pendingMedia > 0 && <Link href="/admin/media" className="rounded-2xl bg-butter px-4 py-3 font-extrabold">{d.pendingMedia} fișiere așteaptă aprobarea →</Link>}
-          {d.unreadMessages > 0 && <Link href="/admin/mesaje" className="rounded-2xl bg-pink px-4 py-3 font-extrabold">{d.unreadMessages} mesaje necitite →</Link>}
+          {d.pendingMedia > 0 && <Link href="/admin/media" className="rounded-2xl bg-butter px-4 py-3 font-bold">{d.pendingMedia} fișiere așteaptă aprobarea →</Link>}
+          {d.unreadMessages > 0 && <Link href="/admin/mesaje" className="rounded-2xl bg-pink px-4 py-3 font-bold">{d.unreadMessages} mesaje necitite →</Link>}
         </div>
       )}
       <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
         {stats.map(([label, value, tone, href]) => (
           <li key={label}><Link href={href} className={cx("block rounded-3xl p-5 transition hover:-translate-y-1 hover:shadow-soft", tone)}>
-            <span className="block font-display text-4xl font-extrabold">{value}</span><span className="text-sm font-bold text-muted">{label}</span>
+            <span className="block font-display text-4xl font-bold">{value}</span><span className="text-sm font-bold text-muted">{label}</span>
           </Link></li>
         ))}
       </ul>
@@ -55,8 +55,8 @@ export function DashboardPage() {
           <ul className="flex h-44 items-end gap-3" aria-label="Elemente publicate pe lună">
             {d.publishedPerMonth.map((m) => (
               <li key={m.month} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                <span className="text-xs font-extrabold">{m.count}</span>
-                <span className="w-full max-w-10 rounded-t-lg bg-violet" style={{ height: `${(m.count / max) * 75}%`, minHeight: 2 }} />
+                <span className="text-xs font-bold">{m.count}</span>
+                <span className="w-full max-w-10 rounded-t-lg bg-brand" style={{ height: `${(m.count / max) * 75}%`, minHeight: 2 }} />
                 <span className="text-xs text-muted">{m.month.slice(5)}.{m.month.slice(2, 4)}</span>
               </li>
             ))}
@@ -66,7 +66,7 @@ export function DashboardPage() {
           <h2 className="mb-3 text-lg">Publicate recent</h2>
           <ul className="divide-y divide-ink/5 text-sm">
             {d.recentContent.length === 0 && <li className="text-muted">Nimic publicat încă.</li>}
-            {d.recentContent.map((r) => <li key={`${r.type}${r.id}`} className="flex justify-between gap-3 py-2"><span className="truncate"><span className="font-bold text-violet">{r.type}</span> · {r.title}</span><span className="shrink-0 text-muted">{formatStamp(r.publishedAt)}</span></li>)}
+            {d.recentContent.map((r) => <li key={`${r.type}${r.id}`} className="flex justify-between gap-3 py-2"><span className="truncate"><span className="font-bold text-brand">{r.type}</span> · {r.title}</span><span className="shrink-0 text-muted">{formatStamp(r.publishedAt)}</span></li>)}
           </ul>
         </section>
       </div>
@@ -98,13 +98,13 @@ function MediaEditor({ item, onClose }: { item: MediaItem; onClose: () => void }
         {item.kind !== "Document" && (
           <fieldset disabled={!can("approve")} className="space-y-3 rounded-2xl bg-butter-soft p-4">
             <legend className="sr-only">Consimțământ</legend>
-            <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-violet" checked={form.containsChildren} onChange={(e) => setForm({ ...form, containsChildren: e.target.checked })} />Apar copii în acest fișier</label>
+            <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-brand" checked={form.containsChildren} onChange={(e) => setForm({ ...form, containsChildren: e.target.checked })} />Apar copii în acest fișier</label>
             {form.containsChildren && (
               <div>
                 <p className="label">Consimțămintele tuturor copiilor care apar</p>
                 <div className="max-h-44 space-y-1 overflow-y-auto">
                   {lookups?.consents.map((c) => (
-                    <label key={c.id} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-violet" checked={form.consentIds.includes(c.id)}
+                    <label key={c.id} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-brand" checked={form.consentIds.includes(c.id)}
                       onChange={(e) => setForm({ ...form, consentIds: e.target.checked ? [...form.consentIds, c.id] : form.consentIds.filter((x) => x !== c.id) })} />{c.name}</label>
                   ))}
                   {lookups && lookups.consents.length === 0 && <p className="text-sm text-muted">{can("approve") ? "Adăugați consimțăminte în fila „Consimțăminte”." : "Doar administratorii gestionează consimțămintele."}</p>}
@@ -150,7 +150,7 @@ export function MediaLibraryPage() {
             <select className="input max-w-44" aria-label="Aprobare" value={approval} onChange={(e) => { setApproval(e.target.value); setPage(1); }}><option value="">Orice stare</option><option value="Pending">În așteptare</option><option value="Approved">Aprobate</option><option value="Rejected">Respinse</option></select>
             {selected.length > 0 && (
               <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Acțiuni pentru selecție">
-                <span className="text-sm font-extrabold">{selected.length} selectate</span>
+                <span className="text-sm font-bold">{selected.length} selectate</span>
                 {can("approve") && <><button type="button" className="btn-primary btn-sm" onClick={() => setStatus("Approved")}><Check className="size-4" aria-hidden />Aprobă</button>
                   <button type="button" className="btn-secondary btn-sm" onClick={() => setStatus("Rejected")}>Respinge</button></>}
                 {can("delete") && <button type="button" className="btn-danger btn-sm" onClick={remove}><Trash2 className="size-4" aria-hidden />Șterge</button>}
@@ -162,16 +162,16 @@ export function MediaLibraryPage() {
               {data.items.length === 0 && <p className="card p-8 text-center text-muted">Nu există fișiere.</p>}
               <ul className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">
                 {data.items.map((m) => (
-                  <li key={m.id} className={cx("card overflow-hidden", selected.includes(m.id) && "ring-4 !ring-violet")}>
+                  <li key={m.id} className={cx("card overflow-hidden", selected.includes(m.id) && "ring-4 !ring-brand")}>
                     <div className="relative">
                       <button type="button" className="block w-full cursor-pointer" onClick={() => setEditing(m)} aria-label={`Detalii ${m.title}`}><Thumb item={m} className="aspect-square w-full" /></button>
-                      <input type="checkbox" aria-label={`Selectează ${m.title}`} className="absolute left-2 top-2 size-5 accent-violet" checked={selected.includes(m.id)}
+                      <input type="checkbox" aria-label={`Selectează ${m.title}`} className="absolute left-2 top-2 size-5 accent-brand" checked={selected.includes(m.id)}
                         onChange={(e) => setSelected(e.target.checked ? [...selected, m.id] : selected.filter((x) => x !== m.id))} />
                     </div>
                     <div className="space-y-1 p-2 text-xs">
                       <p className="truncate font-bold">{m.title}</p>
                       <p className="flex flex-wrap gap-1"><Badge value={m.approvalStatus} />
-                        <span className={cx("rounded-full px-2 py-0.5 font-extrabold", m.cleared ? "bg-mint" : "bg-pink")}>{m.cleared ? "Publicabil" : "Blocat"}</span></p>
+                        <span className={cx("rounded-full px-2 py-0.5 font-bold", m.cleared ? "bg-mint" : "bg-pink")}>{m.cleared ? "Publicabil" : "Blocat"}</span></p>
                     </div>
                   </li>
                 ))}
@@ -222,7 +222,7 @@ export function GalleryMediaPage({ id }: { id: number }) {
 
   return (
     <>
-      <Link href="/admin/galerii" className="mb-3 inline-block font-bold text-violet underline">← Înapoi la galerii</Link>
+      <Link href="/admin/galerii" className="mb-3 inline-block font-bold text-brand underline">← Înapoi la galerii</Link>
       <PageTitle title={g.title} text="Trageți fotografiile pentru a le reordona, sau folosiți săgețile.">
         <Badge value={g.status} /><Badge value={g.visibility} />
         <button type="button" className="btn-primary" onClick={() => setPicker("Image")}><ImagePlus className="size-4" aria-hidden />Adaugă fotografii</button>
@@ -236,7 +236,7 @@ export function GalleryMediaPage({ id }: { id: number }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={item.image.thumbUrl} alt={item.image.alt || `Fotografia ${i + 1}`} className="aspect-square w-full cursor-move object-cover" />
             <div className="space-y-2 p-2">
-              <span className={cx("inline-block rounded-full px-2 py-0.5 text-xs font-extrabold", item.cleared ? "bg-mint" : "bg-pink")}>{item.cleared ? "Publicabilă" : "Blocată: aprobare/consimțământ"}</span>
+              <span className={cx("inline-block rounded-full px-2 py-0.5 text-xs font-bold", item.cleared ? "bg-mint" : "bg-pink")}>{item.cleared ? "Publicabilă" : "Blocată: aprobare/consimțământ"}</span>
               <input key={item.caption} className="input !rounded-xl !px-2 !py-1 text-sm" aria-label="Legendă" placeholder="Legendă" maxLength={300} defaultValue={item.caption}
                 onBlur={(e) => e.target.value !== item.caption && void act(() => request("PUT", `${base}/media/${item.id}`, { caption: e.target.value }), "Legenda a fost salvată.")} />
               <div className="flex justify-between gap-1">
@@ -261,7 +261,7 @@ export function GalleryMediaPage({ id }: { id: number }) {
         <ul className="mb-4 divide-y divide-ink/5">
           {videos.map((v) => (
             <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <span><strong>{v.title}</strong> <span className="text-sm text-muted">{v.provider === "File" ? "fișier încărcat" : v.provider}</span> {!v.cleared && <span className="rounded-full bg-pink px-2 text-xs font-extrabold">Blocat</span>}</span>
+              <span><strong>{v.title}</strong> <span className="text-sm text-muted">{v.provider === "File" ? "fișier încărcat" : v.provider}</span> {!v.cleared && <span className="rounded-full bg-pink px-2 text-xs font-bold">Blocat</span>}</span>
               <button type="button" className="btn-secondary btn-sm !text-rose-700" onClick={() => act(() => request("DELETE", `${base}/videos/${v.id}`), "Videoclip scos.")}>Scoate</button>
             </li>
           ))}
@@ -303,7 +303,7 @@ export function MessagesPage() {
             {data.items.map((m) => (
               <li key={m.id} className={cx("card p-5", m.isHandled && "opacity-60")}>
                 <p className="flex flex-wrap justify-between gap-2"><strong>{m.name}</strong><span className="text-sm text-muted">{formatStamp(m.createdAt)}</span></p>
-                <p className="text-sm"><a className="text-violet underline" href={`mailto:${m.email}`}>{m.email}</a>{m.phone && ` · ${m.phone}`}</p>
+                <p className="text-sm"><a className="text-brand underline" href={`mailto:${m.email}`}>{m.email}</a>{m.phone && ` · ${m.phone}`}</p>
                 <p className="mt-2 whitespace-pre-line">{m.message}</p>
                 <div className="mt-3 flex gap-2">
                   <button type="button" className="btn-secondary btn-sm" onClick={() => act(() => request("PUT", `admin/messages/${m.id}/handled?value=${!m.isHandled}`))}>{m.isHandled ? "Marchează necitit" : "Marchează rezolvat"}</button>

@@ -1,49 +1,52 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fffbf3;
-  --color-ink: #2d2a4a;
-  --color-muted: #5f5b7d;
-  --color-violet: #5b4bb7;
-  --color-violet-dark: #46389a;
-  --color-mint: #bfe8d4;
-  --color-mint-soft: #e6f7ee;
-  --color-sky: #bfe0f7;
-  --color-sky-soft: #e8f4fd;
-  --color-butter: #ffe9a8;
-  --color-butter-soft: #fff6d9;
-  --color-peach: #ffd3ba;
-  --color-peach-soft: #ffeee4;
-  --color-lavender: #dcd3f8;
-  --color-lavender-soft: #f0ecfd;
-  --color-pink: #f9c9da;
-  --color-pink-soft: #fdeaf1;
-  /* Headings use the same family as the text: it has every Romanian letter (ă â î ș ț). */
-  --font-display: "Nunito Variable", ui-rounded, system-ui, sans-serif;
-  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
-  --shadow-soft: 0 10px 30px -12px rgb(45 42 74 / 0.18);
-  --shadow-lift: 0 18px 40px -14px rgb(45 42 74 / 0.28);
+  --color-paper: #ffffff;
+  --color-ink: #1d2145;
+  --color-muted: #545974;
+  --color-brand: #2f43ad;
+  --color-brand-dark: #223188;
+  --color-coral: #ee5f48;
+  /* Six painted-wood colours; "soft" is the same paint, thinned. */
+  --color-mint: #a9dcc0;
+  --color-mint-soft: #e2f4ea;
+  --color-sky: #abd6f3;
+  --color-sky-soft: #e3f1fb;
+  --color-butter: #ffd966;
+  --color-butter-soft: #fff2c9;
+  --color-peach: #ffbf9b;
+  --color-peach-soft: #ffeade;
+  --color-lavender: #cbc6f5;
+  --color-lavender-soft: #ecebfc;
+  --color-pink: #f8b8c8;
+  --color-pink-soft: #fde6ec;
+  --font-display: "Gabarito Variable", "Figtree Variable", system-ui, sans-serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --shadow-soft: 0 1px 2px rgb(29 33 69 / 0.08);
+  --shadow-lift: 0 16px 40px -16px rgb(29 33 69 / 0.3);
 }
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { @apply bg-cream font-sans text-ink antialiased; }
-  h1, h2, h3, h4 { @apply font-display font-extrabold text-balance; }
-  :focus-visible { outline: 3px solid var(--color-violet); outline-offset: 3px; border-radius: 6px; }
+  body { @apply bg-paper font-sans text-ink antialiased; }
+  h1, h2, h3, h4 { @apply font-display font-bold text-balance; }
+  h1, h2 { @apply leading-[1.05] tracking-[-0.015em]; }
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 3px; border-radius: 6px; }
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-2.5 font-bold transition duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-2.5 font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50;
 }
 
 @layer components {
-  .container-page { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
-  .card { @apply rounded-[2rem] bg-white shadow-soft ring-1 ring-ink/5 transition-shadow hover:shadow-lift; }
-  .btn-primary { @apply btn bg-violet text-white shadow-soft hover:bg-violet-dark hover:shadow-lift; }
-  .btn-secondary { @apply btn bg-white text-violet ring-2 ring-lavender hover:bg-lavender-soft; }
+  .container-page { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .card { @apply rounded-[1.25rem] border border-ink/12 bg-white; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+  .btn-secondary { @apply btn border-2 border-ink/80 bg-transparent text-ink hover:bg-ink hover:text-white; }
   .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-700; }
   .btn-sm { @apply min-h-9 px-3.5 py-1.5 text-sm; }
-  .input { @apply w-full rounded-2xl border border-ink/15 bg-white px-4 py-2.5 text-ink placeholder:text-muted/60 focus:border-violet focus:outline-none focus:ring-4 focus:ring-lavender/60 disabled:bg-ink/5; }
+  .btn-secondary.btn-sm { @apply border border-ink/30; }
+  .input { @apply w-full rounded-xl border border-ink/25 bg-white px-4 py-2.5 text-ink placeholder:text-muted/60 focus:border-brand focus:outline-none focus:ring-4 focus:ring-lavender/60 disabled:bg-ink/5; }
   .label { @apply mb-1.5 block text-sm font-bold; }
   .field-error { @apply mt-1 text-sm font-semibold text-rose-700; }
   .skeleton { @apply animate-pulse rounded-2xl bg-ink/8; }
@@ -54,7 +57,7 @@
   .prose-kg h3, .prose-kg h4 { @apply mb-2 mt-6 text-xl; }
   .prose-kg ul { @apply mb-4 list-disc pl-6; }
   .prose-kg ol { @apply mb-4 list-decimal pl-6; }
-  .prose-kg a { @apply font-bold text-violet underline; }
+  .prose-kg a { @apply font-bold text-brand underline; }
   .prose-kg blockquote { @apply my-5 rounded-2xl bg-butter-soft p-4 italic; }
 }
 
@@ -65,26 +68,17 @@
 @keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.8); } }
 
 .anim-drift { animation: drift 11s ease-in-out infinite; }
-.anim-bob { animation: bob 5s ease-in-out infinite; }
+.anim-bob { animation: bob 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .anim-rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .anim-twinkle { animation: twinkle 3.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 
-.swiper-pagination-bullet-active { background: var(--color-violet) !important; }
+.swiper-pagination-bullet-active { background: var(--color-brand) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
 
-/* Landing page */
-@keyframes marquee { to { transform: translateX(-50%); } }
-@keyframes blob { 0%, 100% { transform: translate(0, 0) scale(1); border-radius: 42% 58% 55% 45% / 48% 44% 56% 52%; } 50% { transform: translate(4%, -5%) scale(1.12); border-radius: 58% 42% 40% 60% / 55% 60% 40% 45%; } }
-@keyframes wordup { from { transform: translateY(0.6em) rotate(3deg); } to { transform: none; } }
-@keyframes pan { to { background-position: 200% center; } }
-.anim-marquee { animation: marquee 30s linear infinite; }
-.marquee:hover .anim-marquee { animation-play-state: paused; }
-.anim-blob { animation: blob 14s ease-in-out infinite; }
-.anim-word { display: inline-block; animation: wordup 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-/* Dark stops only, so the large headline keeps its contrast while the colours travel. */
-.text-gradient { background: linear-gradient(90deg, #5b4bb7, #b0306f, #a84b12, #b0306f, #5b4bb7); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: pan 7s linear infinite; }
-.glass { @apply rounded-3xl border border-white/70 bg-white/75 shadow-soft backdrop-blur-md; }
+/* The toy rainbow is stacked arch by arch when the page opens. */
+@keyframes stack { from { transform: translateY(-46px); } 70% { transform: translateY(5px); } to { transform: none; } }
+.anim-stack { animation: stack 0.65s cubic-bezier(0.3, 0.8, 0.4, 1) both; }

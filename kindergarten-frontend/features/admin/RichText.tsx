@@ -32,7 +32,7 @@ export function RichText({ value, onChange, label }: { value: string; onChange: 
   ] as const;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-ink/15 bg-white focus-within:border-violet focus-within:ring-4 focus-within:ring-lavender/60">
+    <div className="overflow-hidden rounded-2xl border border-ink/15 bg-white focus-within:border-brand focus-within:ring-4 focus-within:ring-lavender/60">
       <div role="toolbar" aria-label="Formatare" className="flex flex-wrap gap-1 border-b border-ink/10 p-1.5">
         {tools.map(([name, Glyph, action, mark]) => (
           <button key={name} type="button" title={name} aria-label={name} onClick={action}

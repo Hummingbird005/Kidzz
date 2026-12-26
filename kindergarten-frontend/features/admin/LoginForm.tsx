@@ -26,7 +26,7 @@ export function LoginForm() {
         <div className="text-center"><Mascot kind="Bear" className="mx-auto w-24" /><h1 className="text-2xl">Zona personalului</h1></div>
         <div><label className="label" htmlFor="email">Email</label><input id="email" type="email" autoComplete="username" className="input" {...register("email")} /><p className="field-error">{errors.email?.message}</p></div>
         <div><label className="label" htmlFor="password">Parolă</label><input id="password" type="password" autoComplete="current-password" className="input" {...register("password")} /><p className="field-error">{errors.password?.message}</p></div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-violet" {...register("rememberMe")} />Ține-mă minte pe acest dispozitiv</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-brand" {...register("rememberMe")} />Ține-mă minte pe acest dispozitiv</label>
         {errors.root && <p role="alert" className="field-error">{errors.root.message}</p>}
         <button type="submit" className="btn-primary w-full" disabled={isSubmitting}>{isSubmitting ? "Se verifică…" : "Intră în cont"}</button>
       </form>

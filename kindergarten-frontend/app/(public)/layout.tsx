@@ -21,7 +21,8 @@ export default async function PublicLayout({ children }: { children: ReactNode }
     <>
       <a href="#continut" className="btn-primary sr-only !fixed left-3 top-3 z-50 focus:not-sr-only">Sari la conținut</a>
       <PublicHeader name={settings["site.name"]} logo={settings["site.logo"]} />
-      <main id="continut">{children}</main>
+      {/* A full screen is reserved so the footer does not jump while a page streams in. */}
+      <main id="continut" className="min-h-dvh">{children}</main>
       <PublicFooter settings={settings} />
     </>
   );

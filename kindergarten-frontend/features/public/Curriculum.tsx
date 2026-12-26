@@ -20,9 +20,9 @@ export function Curriculum({ categories, programs }: { categories: Category[]; p
           return (
             <li key={c.id}>
               <button type="button" aria-pressed={selected === c.id} onClick={() => setSelected(selected === c.id ? null : c.id)}
-                className={cx("card h-full w-full cursor-pointer p-5 text-left transition hover:-translate-y-1", selected === c.id && "ring-3 !ring-violet")}>
-                <span className={cx("mb-3 grid size-12 place-items-center rounded-2xl", tone.bg)}><Icon name={c.icon} className="size-6" /></span>
-                <span className="block font-display text-lg font-extrabold leading-tight">{c.name}</span>
+                className={cx("card flex h-full w-full cursor-pointer flex-col items-start p-5 text-left transition-colors hover:border-ink", selected === c.id && "ring-3 !ring-brand")}>
+                <span className={cx("mb-3 grid size-12 place-items-center rounded-xl", tone.bg)}><Icon name={c.icon} className="size-6" /></span>
+                <span className="block font-display text-lg font-bold leading-tight">{c.name}</span>
                 <span className="mt-1.5 block text-sm text-muted">{c.description}</span>
               </button>
             </li>
@@ -36,7 +36,7 @@ export function Curriculum({ categories, programs }: { categories: Category[]; p
           {visible.map((p) => (
             <motion.article layout key={p.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="card p-6 sm:p-8">
               <h3 className="text-2xl">{p.title}</h3>
-              <p className="mt-1 text-sm font-bold text-violet">
+              <p className="mt-1 text-sm font-bold text-brand">
                 {[p.periodStart && `${formatDate(p.periodStart)}${p.periodEnd ? ` – ${formatDate(p.periodEnd)}` : ""}`].filter(Boolean)}
               </p>
               <p className="mt-2 whitespace-pre-line text-muted">{p.description}</p>
@@ -49,8 +49,8 @@ export function Curriculum({ categories, programs }: { categories: Category[]; p
                 {p.activities.filter((a) => selected === null || a.categoryId === selected).map((a, i) => {
                   const category = byId.get(a.categoryId);
                   return (
-                    <li key={i} className={cx("rounded-2xl p-4", (colors[category?.color ?? ""] ?? colors.mint).soft)}>
-                      <p className="text-xs font-extrabold uppercase tracking-wide text-muted">{category?.name}</p>
+                    <li key={i} className={cx("rounded-xl p-4", (colors[category?.color ?? ""] ?? colors.mint).soft)}>
+                      <p className="text-sm text-muted">{category?.name}</p>
                       <h4 className="text-lg">{a.title}</h4>
                       {a.description && <p className="text-sm">{a.description}</p>}
                       {a.objectives && <p className="mt-2 text-sm"><strong>Obiective: </strong>{a.objectives}</p>}

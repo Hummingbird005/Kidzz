@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { EmptyState, Pagination, PageHero, Section, VisitCta } from "@/components/ui/Section";
+import { EmptyState, Pagination, PageHero, Section } from "@/components/ui/Section";
+import { VisitCta } from "@/features/public/VisitCta";
 import { GalleryCard } from "@/features/public/cards";
 import { cx } from "@/lib/format";
 import { api } from "@/services/server";
@@ -23,19 +24,19 @@ export default async function Galleries({ searchParams }: { searchParams: Promis
   ]);
 
   const chips = (label: string, key: "grupa" | "categorie", options: [string, string][]) => options.length > 0 && (
-    <nav aria-label={label} className="mb-3 flex flex-wrap items-center justify-center gap-2">
-      <span className="text-sm font-extrabold text-muted">{label}:</span>
+    <nav aria-label={label} className="mb-3 flex flex-wrap items-center gap-2">
+      <span className="mr-1 w-20 text-muted">{label}:</span>
       {[["", "Toate"] as [string, string], ...options].map(([value, text]) => {
         const active = (filter[key] ?? "") === value;
         return <Link key={value} href={link({ ...filter, [key]: value, pagina: undefined })} aria-current={active ? "true" : undefined}
-          className={cx("rounded-full px-4 py-1.5 text-sm font-bold ring-1 ring-lavender", active ? "bg-violet text-white" : "bg-white hover:bg-lavender-soft")}>{text}</Link>;
+          className={cx("rounded-full px-4 py-2 font-medium border border-ink/25", active ? "border-ink bg-ink text-white" : "bg-white hover:border-ink")}>{text}</Link>;
       })}
     </nav>
   );
 
   return (
     <>
-      <PageHero title="Galerie foto-video" text="Fotografiile sunt publicate numai cu acordul părinților." mascot="Butterfly" tone="bg-pink-soft" />
+      <PageHero title="Galerie foto-video" text="Fotografiile sunt publicate numai cu acordul părinților." mascot="Butterfly" tone="bg-pink" />
       <Section>
         {chips("Grupa", "grupa", groups.map((g) => [g.slug, g.name]))}
         {chips("Categorie", "categorie", categories.map((c) => [c, c]))}

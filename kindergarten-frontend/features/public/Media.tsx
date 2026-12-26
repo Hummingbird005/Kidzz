@@ -21,8 +21,8 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
     <>
       <ul className="columns-2 gap-4 lg:columns-3">
         {photos.map((p, i) => (
-          <motion.li key={p.id} className="mb-4 break-inside-avoid" initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}>
-            <button type="button" onClick={() => setIndex(i)} className="group block w-full cursor-zoom-in overflow-hidden rounded-3xl bg-sky-soft shadow-soft"
+          <motion.li key={p.id} className="mb-4 break-inside-avoid" initial={{ y: 16 }} whileInView={{ y: 0 }} viewport={{ once: true }}>
+            <button type="button" onClick={() => setIndex(i)} className="group block w-full cursor-zoom-in overflow-hidden rounded-xl bg-sky-soft"
               aria-label={`Deschide fotografia ${i + 1}${p.caption ? `: ${p.caption}` : ""}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.image.thumbUrl} alt={p.image.alt || p.caption} width={p.image.width ?? 800} height={p.image.height ?? 600} loading="lazy"
@@ -45,9 +45,9 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
             </AnimatePresence>
             <p className="text-center font-semibold" aria-live="polite">{current.caption} <span className="text-white/60">{index! + 1} / {photos.length}</span></p>
             <div className="flex gap-3">
-              <button type="button" className="btn-secondary btn-sm" onClick={() => step(-1)} aria-label="Fotografia anterioară"><ChevronLeft aria-hidden /></button>
-              <button type="button" className="btn-secondary btn-sm" onClick={() => setIndex(null)} autoFocus><X className="size-4" aria-hidden /> Închide</button>
-              <button type="button" className="btn-secondary btn-sm" onClick={() => step(1)} aria-label="Fotografia următoare"><ChevronRight aria-hidden /></button>
+              <button type="button" className="btn btn-sm bg-white text-ink hover:bg-butter" onClick={() => step(-1)} aria-label="Fotografia anterioară"><ChevronLeft aria-hidden /></button>
+              <button type="button" className="btn btn-sm bg-white text-ink hover:bg-butter" onClick={() => setIndex(null)} autoFocus><X className="size-4" aria-hidden /> Închide</button>
+              <button type="button" className="btn btn-sm bg-white text-ink hover:bg-butter" onClick={() => step(1)} aria-label="Fotografia următoare"><ChevronRight aria-hidden /></button>
             </div>
           </div>
         )}
@@ -70,7 +70,7 @@ export function VideoList({ videos }: { videos: Video[] }) {
                   src={v.provider === "YouTube" ? `https://www.youtube-nocookie.com/embed/${v.externalId}?autoplay=1` : `https://player.vimeo.com/video/${v.externalId}?autoplay=1&dnt=1`} />
               ) : (
                 <button type="button" onClick={() => setActive([...active, v.id])} className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-3 text-white">
-                  <span className="grid size-16 place-items-center rounded-full bg-white text-violet"><Play className="size-7" aria-hidden /></span>
+                  <span className="grid size-16 place-items-center rounded-full bg-white text-brand"><Play className="size-7" aria-hidden /></span>
                   <span className="text-sm font-semibold">Redă de pe {v.provider} (se aplică politica furnizorului)</span>
                 </button>
               )}

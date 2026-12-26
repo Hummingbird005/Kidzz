@@ -1,4 +1,5 @@
-import { EmptyState, Heading, PageHero, Section, VisitCta } from "@/components/ui/Section";
+import { EmptyState, Heading, PageHero, Section } from "@/components/ui/Section";
+import { VisitCta } from "@/features/public/VisitCta";
 import { Calendar } from "@/features/public/Calendar";
 import { EventCard } from "@/features/public/cards";
 import { api, siteUrl } from "@/services/server";
@@ -16,12 +17,12 @@ export default async function Events() {
     "@context": "https://schema.org", "@type": "Event", name: e.title, startDate: e.startsAt, endDate: e.endsAt ?? undefined,
     location: { "@type": "Place", name: e.location }, description: e.description, url: `${siteUrl}/evenimente#${e.slug}`,
   }));
-  const list = (items: EventItem[]) => <ul className="mx-auto max-w-3xl space-y-4">{items.map((e) => <li key={e.id} id={e.slug} className="scroll-mt-24"><EventCard event={e} /></li>)}</ul>;
+  const list = (items: EventItem[]) => <ul className="border-t-2 border-ink">{items.map((e) => <li key={e.id} id={e.slug} className="scroll-mt-24"><EventCard event={e} /></li>)}</ul>;
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <PageHero title="Activități și evenimente" text="Serbări, ateliere și zile speciale." mascot="Bunny" tone="bg-mint-soft" />
+      <PageHero title="Activități și evenimente" text="Serbări, ateliere și zile speciale." mascot="Bunny" tone="bg-mint" />
       <Section><Calendar events={events} today={today} /></Section>
       <Section className="!pt-0">
         <Heading title="Urmează" />

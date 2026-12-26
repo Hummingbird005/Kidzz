@@ -41,13 +41,13 @@ export function ResourceForm({ endpoint, fields, row, extra, onDone }:
         return (
           <div key={f.name} className={wide ? "sm:col-span-2" : undefined}>
             {f.type === "checkbox" ? (
-              <label className="mt-7 flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-violet" {...register(f.name)} />{f.label}</label>
+              <label className="mt-7 flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-brand" {...register(f.name)} />{f.label}</label>
             ) : f.type === "multiselect" ? (
               <fieldset>
                 <legend className="label">{f.label}</legend>
                 <div className="flex max-h-36 flex-wrap gap-x-5 gap-y-2 overflow-y-auto rounded-2xl border border-ink/15 bg-white p-3">
                   {f.options?.length ? f.options.map(([value, label]) => (
-                    <label key={value} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-violet" value={String(value)} {...register(f.name)} />{label}</label>
+                    <label key={value} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-brand" value={String(value)} {...register(f.name)} />{label}</label>
                   )) : <span className="text-sm text-muted">Nu există opțiuni.</span>}
                 </div>
               </fieldset>

@@ -225,7 +225,7 @@ test("files above 10 MB pass through the website proxy intact", async ({ page })
   await expect(page.getByRole("button", { name: `Detalii clip-${stamp}` })).toBeVisible({ timeout: 30_000 });
 });
 
-test("Romanian letters come from the same font as the rest of the text", async ({ page }) => {
+test("Romanian letters come from the brand fonts", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const cdp = await page.context().newCDPSession(page);
@@ -240,11 +240,11 @@ test("Romanian letters come from the same font as the rest of the text", async (
   await page.waitForTimeout(500);
   await page.evaluate(() => document.fonts.ready);
   const { root } = await cdp.send("DOM.getDocument", { depth: -1 });
-  for (const selector of ["h1", "h1 ~ p"]) {
+  for (const [selector, family] of [["h1", "Gabarito"], ["h1 ~ p", "Figtree"]]) {
     const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
     const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
     expect(fonts.map((f) => f.familyName), selector).toHaveLength(1);
-    expect(fonts[0].familyName, selector).toContain("Nunito");
+    expect(fonts[0].familyName, selector).toContain(family);
   }
 });
 

@@ -72,17 +72,17 @@ export function ResourcePage(p: ResourceProps) {
               <thead className="border-b border-ink/10 bg-lavender-soft">
                 <tr>
                   {p.columns.map((c) => (
-                    <th key={c.label} scope="col" className="px-4 py-3 font-extrabold">
+                    <th key={c.label} scope="col" className="px-4 py-3 font-bold">
                       {c.sort ? <button type="button" className="cursor-pointer" onClick={() => setSort(sort === c.sort ? `-${c.sort}` : c.sort!)}>{c.label} {sort === c.sort ? "↑" : sort === `-${c.sort}` ? "↓" : "↕"}</button> : c.label}
                     </th>
                   ))}
-                  <th scope="col" className="px-4 py-3 text-right font-extrabold">Acțiuni</th>
+                  <th scope="col" className="px-4 py-3 text-right font-bold">Acțiuni</th>
                 </tr>
               </thead>
               <tbody>
                 {data.items.length === 0 && <tr><td colSpan={p.columns.length + 1} className="px-4 py-10 text-center text-muted">Nu există elemente.</td></tr>}
                 {data.items.map((row, i) => (
-                  <tr key={row.id} className="border-b border-ink/5 last:border-0 hover:bg-cream">
+                  <tr key={row.id} className="border-b border-ink/5 last:border-0 hover:bg-paper">
                     {p.columns.map((c) => <td key={c.label} className="px-4 py-3 align-middle">{c.render(row)}</td>)}
                     <td className="px-4 py-2">
                       <div className="flex justify-end gap-1">
