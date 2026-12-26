@@ -1,4 +1,4 @@
-import { EmptyState, Pagination, PageHero, Section } from "@/components/ui/Section";
+import { EmptyState, Pagination, PageHero, Section, VisitCta } from "@/components/ui/Section";
 import { AnnouncementCard } from "@/features/public/cards";
 import { api } from "@/services/server";
 import type { AnnouncementCard as Announcement, Paged } from "@/types";
@@ -23,6 +23,7 @@ export default async function News({ searchParams }: { searchParams: Promise<{ p
           : <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{data.items.map((a) => <li key={a.id}><AnnouncementCard item={a} /></li>)}</ul>}
         <Pagination page={data.page} totalPages={data.totalPages} href={(p) => `/noutati?${new URLSearchParams({ pagina: String(p), ...(cauta ? { cauta } : {}) })}`} />
       </Section>
+      <VisitCta />
     </>
   );
 }

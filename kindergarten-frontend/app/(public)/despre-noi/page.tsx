@@ -1,7 +1,7 @@
 import { Eye, Target } from "lucide-react";
 import { Reveal } from "@/animations/motion";
 import { Mascot } from "@/components/illustrations/Mascot";
-import { Heading, PageHero, Section } from "@/components/ui/Section";
+import { Heading, PageHero, Section, VisitCta } from "@/components/ui/Section";
 import { cx, lines } from "@/lib/format";
 import { getSettings } from "@/services/server";
 
@@ -45,6 +45,7 @@ export default async function About() {
           ))}
         </ul>
       </Section>
+      <VisitCta />
     </>
   );
 }

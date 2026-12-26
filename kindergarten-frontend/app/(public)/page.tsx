@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen, HandHeart, Heart, ShieldCheck, Trees, Utensils } 
 import Link from "next/link";
 import { Reveal } from "@/animations/motion";
 import { Mascot } from "@/components/illustrations/Mascot";
-import { Heading, MoreLink, Section } from "@/components/ui/Section";
+import { Heading, MoreLink, Section, VisitCta } from "@/components/ui/Section";
 import { AnnouncementCard, GalleryCard, GroupCard } from "@/features/public/cards";
 import { Carousel } from "@/features/public/Carousel";
 import { DayStory } from "@/features/public/DayStory";
@@ -132,17 +132,7 @@ export default async function Home() {
         </ul>
       </Section>
 
-      <Section>
-        <Reveal className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-violet via-[#7a4fb5] to-[#b0447f] px-6 py-14 text-center text-white sm:py-20">
-          <div aria-hidden className="anim-blob absolute -left-20 -top-24 size-80 bg-white/15" />
-          <div aria-hidden className="anim-blob absolute -bottom-28 -right-16 size-96 bg-butter/25 [animation-delay:-6s]" />
-          <Mascot kind="Bee" className="anim-bob absolute left-[6%] top-8 hidden w-28 md:block" />
-          <Mascot kind="Bunny" className="anim-bob absolute bottom-6 right-[7%] hidden w-28 [animation-delay:-2s] md:block" />
-          <h2 className="relative text-4xl sm:text-5xl">Veniți să ne cunoașteți</h2>
-          <p className="relative mx-auto mt-4 max-w-md text-lg">O vizită spune mai mult decât orice pagină.</p>
-          <Link href="/contact" className="btn-secondary relative mt-8 !px-8 !py-3.5 text-lg">Programați o vizită</Link>
-        </Reveal>
-      </Section>
+      <VisitCta />
     </>
   );
 }

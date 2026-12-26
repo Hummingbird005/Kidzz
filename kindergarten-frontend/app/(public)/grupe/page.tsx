@@ -1,5 +1,5 @@
 import { Reveal } from "@/animations/motion";
-import { EmptyState, PageHero, Section } from "@/components/ui/Section";
+import { EmptyState, PageHero, Section, VisitCta } from "@/components/ui/Section";
 import { GroupCard } from "@/features/public/cards";
 import { api } from "@/services/server";
 import type { GroupCard as Group } from "@/types";
@@ -18,6 +18,7 @@ export default async function Groups() {
           </ul>
         )}
       </Section>
+      <VisitCta />
     </>
   );
 }

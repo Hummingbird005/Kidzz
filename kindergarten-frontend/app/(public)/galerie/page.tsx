@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EmptyState, Pagination, PageHero, Section } from "@/components/ui/Section";
+import { EmptyState, Pagination, PageHero, Section, VisitCta } from "@/components/ui/Section";
 import { GalleryCard } from "@/features/public/cards";
 import { cx } from "@/lib/format";
 import { api } from "@/services/server";
@@ -46,6 +46,7 @@ export default async function Galleries({ searchParams }: { searchParams: Promis
         </div>
         <Pagination page={data.page} totalPages={data.totalPages} href={(p) => link({ ...filter, pagina: String(p) })} />
       </Section>
+      <VisitCta />
     </>
   );
 }

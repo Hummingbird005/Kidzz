@@ -1,5 +1,5 @@
 import { FileDown } from "lucide-react";
-import { Heading, PageHero, Section } from "@/components/ui/Section";
+import { Heading, PageHero, Section, VisitCta } from "@/components/ui/Section";
 import { Curriculum } from "@/features/public/Curriculum";
 import { api } from "@/services/server";
 import type { Curriculum as Data, PublicDocument } from "@/types";
@@ -25,6 +25,7 @@ export default async function CurriculumPage() {
           </ul>
         </Section>
       )}
+      <VisitCta />
     </>
   );
 }

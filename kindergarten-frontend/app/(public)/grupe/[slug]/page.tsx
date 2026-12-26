@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Mascot, mascotTheme } from "@/components/illustrations/Mascot";
-import { Heading, PageHero, Section } from "@/components/ui/Section";
+import { Heading, PageHero, Section, VisitCta } from "@/components/ui/Section";
 import { EventCard, GalleryCard, Photo } from "@/features/public/cards";
 import { Curriculum } from "@/features/public/Curriculum";
 import { PhotoGrid, VideoList } from "@/features/public/Media";
@@ -27,7 +27,7 @@ export default async function GroupPage(props: Props) {
       </PageHero>
 
       <Section>
-        <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+        <div className={cx("grid gap-10", g.staff.length > 0 ? "lg:grid-cols-[1.3fr_1fr]" : "mx-auto max-w-3xl")}>
           <div>
             {g.card.image && <Photo image={g.card.image} thumb={false} eager className="mb-6 aspect-[16/9] w-full rounded-[2.5rem] shadow-soft" />}
             <h2 className="text-3xl">Despre grupă</h2>
@@ -69,6 +69,7 @@ export default async function GroupPage(props: Props) {
       {g.events.length > 0 && (
         <Section className="bg-mint-soft"><Heading title="Evenimentele grupei" /><ul className="mx-auto max-w-3xl space-y-4">{g.events.map((e) => <li key={e.id}><EventCard event={e} /></li>)}</ul></Section>
       )}
+      <VisitCta />
     </>
   );
 }

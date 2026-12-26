@@ -38,7 +38,7 @@
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
-  .card { @apply rounded-3xl bg-white shadow-soft ring-1 ring-ink/5; }
+  .card { @apply rounded-[2rem] bg-white shadow-soft ring-1 ring-ink/5 transition-shadow hover:shadow-lift; }
   .btn-primary { @apply btn bg-violet text-white shadow-soft hover:bg-violet-dark hover:shadow-lift; }
   .btn-secondary { @apply btn bg-white text-violet ring-2 ring-lavender hover:bg-lavender-soft; }
   .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-700; }

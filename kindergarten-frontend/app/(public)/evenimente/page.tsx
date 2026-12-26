@@ -1,4 +1,4 @@
-import { EmptyState, Heading, PageHero, Section } from "@/components/ui/Section";
+import { EmptyState, Heading, PageHero, Section, VisitCta } from "@/components/ui/Section";
 import { Calendar } from "@/features/public/Calendar";
 import { EventCard } from "@/features/public/cards";
 import { api, siteUrl } from "@/services/server";
@@ -28,6 +28,7 @@ export default async function Events() {
         {upcoming.length ? list(upcoming) : <EmptyState title="Nu sunt evenimente programate" />}
       </Section>
       {past.length > 0 && <Section className="bg-lavender-soft"><Heading title="Evenimente trecute" />{list(past)}</Section>}
+      <VisitCta />
     </>
   );
 }

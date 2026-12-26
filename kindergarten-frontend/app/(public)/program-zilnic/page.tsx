@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { EmptyState, PageHero, Section } from "@/components/ui/Section";
+import { EmptyState, PageHero, Section, VisitCta } from "@/components/ui/Section";
+import { DayStory } from "@/features/public/DayStory";
 import { Timeline } from "@/features/public/Timeline";
 import { cx } from "@/lib/format";
 import { api } from "@/services/server";
@@ -25,8 +26,15 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
           </nav>
         )}
         {selected && schedule?.isGeneral && <p className="mb-6 text-center text-muted">{selected.name} urmează programul general.</p>}
-        {!schedule || schedule.activities.length === 0 ? <EmptyState title="Programul va fi publicat în curând" mascot="Bee" /> : <Timeline activities={schedule.activities} />}
+        {!schedule || schedule.activities.length === 0 ? <EmptyState title="Programul va fi publicat în curând" mascot="Bee" /> : (
+          <>
+            <DayStory key={selected?.slug ?? ""} activities={schedule.activities} />
+            <h2 className="mb-8 mt-16 text-center text-3xl">Pe ore</h2>
+            <Timeline activities={schedule.activities} />
+          </>
+        )}
       </Section>
+      <VisitCta />
     </>
   );
 }
