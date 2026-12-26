@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-gabarito), var(--font-figtree), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+}
+
+@theme {
+  --color-paper: #ffffff;
+  --color-ink: #1d2145;
+  --color-muted: #545974;
+  --color-brand: #2f43ad;
+  --color-brand-dark: #223188;
+  --color-coral: #ee5f48;
+  /* Six painted-wood colours; "soft" is the same paint, thinned. */
+  --color-mint: #a9dcc0;
+  --color-mint-soft: #e2f4ea;
+  --color-sky: #abd6f3;
+  --color-sky-soft: #e3f1fb;
+  --color-butter: #ffd966;
+  --color-butter-soft: #fff2c9;
+  --color-peach: #ffbf9b;
+  --color-peach-soft: #ffeade;
+  --color-lavender: #cbc6f5;
+  --color-lavender-soft: #ecebfc;
+  --color-pink: #f8b8c8;
+  --color-pink-soft: #fde6ec;
+  --shadow-soft: 0 1px 2px rgb(29 33 69 / 0.08);
+  --shadow-lift: 0 16px 40px -16px rgb(29 33 69 / 0.3);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-paper font-sans text-ink antialiased; }
+  h1, h2, h3, h4 { @apply font-display font-bold text-balance; }
+  h1, h2 { @apply leading-[1.05] tracking-[-0.015em]; }
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 3px; border-radius: 6px; }
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-2.5 font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50;
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .card { @apply rounded-[1.25rem] border border-ink/12 bg-white; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+  .btn-secondary { @apply btn border-2 border-ink/80 bg-transparent text-ink hover:bg-ink hover:text-white; }
+  .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-700; }
+  .btn-sm { @apply min-h-9 px-3.5 py-1.5 text-sm; }
+  .btn-secondary.btn-sm { @apply border border-ink/30; }
+  .input { @apply w-full rounded-xl border border-ink/25 bg-white px-4 py-2.5 text-ink placeholder:text-muted/60 focus:border-brand focus:outline-none focus:ring-4 focus:ring-lavender/60 disabled:bg-ink/5; }
+  .label { @apply mb-1.5 block text-sm font-bold; }
+  .field-error { @apply mt-1 text-sm font-semibold text-rose-700; }
+  .skeleton { @apply animate-pulse rounded-2xl bg-ink/8; }
+
+  .prose-kg { @apply leading-relaxed; }
+  .prose-kg p { @apply mb-4; }
+  .prose-kg h2 { @apply mb-3 mt-8 text-2xl; }
+  .prose-kg h3, .prose-kg h4 { @apply mb-2 mt-6 text-xl; }
+  .prose-kg ul { @apply mb-4 list-disc pl-6; }
+  .prose-kg ol { @apply mb-4 list-decimal pl-6; }
+  .prose-kg a { @apply font-bold text-brand underline; }
+  .prose-kg blockquote { @apply my-5 rounded-2xl bg-butter-soft p-4 italic; }
+}
+
+@keyframes drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(22px); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-10px) rotate(1.5deg); } }
+/* Movement only: starting from opacity 0 would delay the largest contentful paint. */
+@keyframes rise { from { transform: translateY(16px); } to { transform: none; } }
+@keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.8); } }
+
+.anim-drift { animation: drift 11s ease-in-out infinite; }
+.anim-bob { animation: bob 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.anim-twinkle { animation: twinkle 3.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+
+/* The toy rainbow is stacked arch by arch when the page opens. */
+@keyframes stack { from { transform: translateY(-46px); } 70% { transform: translateY(5px); } to { transform: none; } }
+.anim-stack { animation: stack 0.65s cubic-bezier(0.3, 0.8, 0.4, 1) both; }
+
+/* Entrances for the day story, the mobile menu and the page-change indicator. Movement only runs on transform. */
+@keyframes from-left { from { transform: translateX(-90px) rotate(-12deg); } 70% { transform: translateX(8px) rotate(2deg); } to { transform: none; } }
+@keyframes from-below { from { transform: translateY(40px) scale(0.92); } 70% { transform: translateY(-5px) scale(1.01); } to { transform: none; } }
+@keyframes fill { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes menu { from { transform: translateY(-10px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+.anim-from-left { animation: from-left 0.6s cubic-bezier(0.3, 0.8, 0.4, 1) both; }
+.anim-from-below { animation: from-below 0.6s cubic-bezier(0.3, 0.8, 0.4, 1) both; }
+.anim-fill { transform-origin: left; animation: fill 4s linear both; }
+.anim-menu { animation: menu 0.18s ease-out both; }
+.anim-pending { transform-origin: left; animation: fill 2.5s 0.15s cubic-bezier(0.1, 0.7, 0.3, 1) both; }
+
+/* Moving parts of a large drawing repaint it on every frame, which phones cannot afford. */
+@media (max-width: 1023px) { .hero-scene .anim-bob { animation: none; } }
+
+/* Administration: same colours and typefaces, tighter controls. */
+@layer components {
+  .admin { @apply bg-[#f4f5f9] text-[15px]; }
+  .admin .card { @apply rounded-xl; }
+  .admin .btn-primary, .admin .btn-secondary, .admin .btn-danger { @apply min-h-10 rounded-lg px-4 py-2 text-sm; }
+  .admin .btn-secondary { @apply border border-ink/20 bg-white hover:border-ink/40 hover:bg-white hover:text-ink; }
+  .admin .btn-secondary.btn-danger-text { @apply text-rose-700 hover:border-rose-700 hover:text-rose-700; }
+  .admin .btn-sm { @apply min-h-9 px-3 py-1.5; }
+  .admin .btn-icon { @apply grid size-9 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-ink/8 hover:text-ink disabled:pointer-events-none disabled:opacity-30; }
+  .admin .input { @apply rounded-lg px-3 py-2 text-[15px]; }
+  .admin .label { @apply mb-1 font-semibold; }
+
+  .data-table { @apply w-full text-left text-sm; }
+  .data-table th { @apply whitespace-nowrap border-b border-ink/12 px-4 py-3 font-semibold text-muted; }
+  .data-table td { @apply px-4 py-3 align-middle; }
+  .data-table tbody tr { @apply border-b border-ink/8 last:border-0 hover:bg-[#fafbfd]; }
+  /* On phones every row becomes a block, so nothing hides off the side of the screen. */
+  @media (max-width: 767px) {
+    .data-table thead { @apply sr-only; }
+    .data-table, .data-table tbody { display: block; }
+    .data-table tr { display: block; padding: 0.75rem 0; }
+    .data-table td { display: flex; gap: 1rem; padding: 0.25rem 1rem; overflow-wrap: anywhere; }
+    .data-table td[data-label]:not([data-label=""])::before { content: attr(data-label); flex: 0 0 6.5rem; color: var(--color-muted); }
+    .data-table td:first-child { font-size: 1.0625rem; }
+    .data-table td:first-child::before { display: none; }
+  }
+}
+@keyframes drawer { from { transform: translateX(48px); } to { transform: none; } }
+.anim-drawer { animation: drawer 0.2s ease-out both; }

@@ -1,0 +1,16 @@
+bin/
+obj/
+node_modules/
+.next/
+*.user
+.env
+.env.local
+.env.*.local
+storage/
+publish/
+TestResults/
+test-results/
+playwright-report/
+*.log
+next-env.d.ts
+*.tsbuildinfo
