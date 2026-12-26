@@ -4,7 +4,7 @@ export const nav = [
   { href: "/grupe", label: "Grupe" },
   { href: "/galerie", label: "Galerie" },
   { href: "/noutati", label: "Noutăți" },
-  { href: "/program-zilnic", label: "Programul zilei" },
-  { href: "/programa-educationala", label: "Programa" },
+  { href: "/program-zilnic", label: "Program zilnic" },
+  { href: "/programa-educationala", label: "Ce învățăm" },
   { href: "/evenimente", label: "Evenimente" },
 ];

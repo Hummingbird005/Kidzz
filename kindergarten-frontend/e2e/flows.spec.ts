@@ -61,6 +61,10 @@ test("SEO endpoints and unknown pages", async ({ page, request }) => {
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
   await page.goto("/grupe/nu-exista");
   await expect(page.getByRole("heading", { name: "Pagina nu a fost găsită" })).toBeVisible();
+  expect((await page.goto("/ceva/ce-nu-exista"))!.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Pagina nu a fost găsită" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Meniu principal" })).toBeVisible();
+  await expectAccessible(page);
 });
 
 test("contact form validates, sends and reaches the CMS", async ({ page }) => {

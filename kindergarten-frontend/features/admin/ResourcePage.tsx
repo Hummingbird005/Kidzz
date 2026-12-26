@@ -16,6 +16,7 @@ export interface Column { label: string; render: (row: Row) => ReactNode; sort?:
 export interface ResourceProps {
   title: string;
   text?: string;
+  tabs?: ReactNode;
   back?: { href: string; label: string };
   endpoint: string;
   singular: string;
@@ -68,6 +69,7 @@ export function ResourcePage(p: ResourceProps) {
       <PageTitle title={p.title} text={p.text} back={p.back}>
         <button type="button" className="btn-primary" onClick={() => setEditing({})}><Plus className="size-4" aria-hidden />Adaugă {p.singular}</button>
       </PageTitle>
+      {p.tabs}
       <div className="card">
         <div className="flex flex-wrap items-center gap-3 border-b border-ink/12 p-3">
           <div className="relative w-full sm:w-72">

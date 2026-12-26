@@ -24,7 +24,7 @@ export default async function GroupPage(props: Props) {
   return (
     <>
       <PageHero title={g.card.name} text={g.card.shortDescription} mascot={g.card.mascot} tone={theme.bg}>
-        <p className={"mt-5 font-display text-3xl font-bold"}>{ages(g.card.ageFromYears, g.card.ageToYears)}</p>
+        <p className="mt-5 font-display text-3xl font-bold">{ages(g.card.ageFromYears, g.card.ageToYears)}</p>
       </PageHero>
 
       <Section>
@@ -33,7 +33,7 @@ export default async function GroupPage(props: Props) {
             {g.card.image && <Photo image={g.card.image} thumb={false} eager className="mb-6 aspect-[16/9] w-full rounded-[1.25rem]" />}
             <h2 className="text-3xl">Despre grupă</h2>
             <p className="mt-3 whitespace-pre-line text-lg text-muted">{g.description}</p>
-            {g.educationalInfo && (<><h2 className="mt-8 text-2xl">Informații educaționale</h2><p className="mt-3 whitespace-pre-line text-muted">{g.educationalInfo}</p></>)}
+            {g.educationalInfo && (<><h2 className="mt-8 text-3xl">Informații educaționale</h2><p className="mt-3 whitespace-pre-line text-lg text-muted">{g.educationalInfo}</p></>)}
           </div>
           {g.staff.length > 0 && (
             <aside aria-label="Echipa grupei" className="space-y-4">
@@ -43,8 +43,8 @@ export default async function GroupPage(props: Props) {
                   {p.photo ? <Photo image={p.photo} className="size-20 shrink-0 rounded-full" /> : <span className={cx("grid size-20 shrink-0 place-items-center rounded-full", theme.bg)}><Mascot kind={g.card.mascot} className="size-16" /></span>}
                   <div>
                     <h3 className="text-lg">{p.fullName}</h3>
-                    <p className="text-sm font-bold text-brand">{p.title || (p.role === "Educator" ? "Educatoare" : "Personal auxiliar")}</p>
-                    <p className="mt-1 text-sm text-muted">{p.bio}</p>
+                    <p className="font-semibold text-brand">{p.title || (p.role === "Educator" ? "Educatoare" : "Personal auxiliar")}</p>
+                    <p className="mt-1 text-muted">{p.bio}</p>
                   </div>
                 </div>
               ))}

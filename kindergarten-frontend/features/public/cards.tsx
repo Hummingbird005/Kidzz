@@ -23,7 +23,7 @@ export function GroupSteps({ groups }: { groups: Group[] }) {
         <li key={g.id} className="group relative flex items-stretch lg:block">
           <Mascot kind={g.mascot} className="relative z-10 -mr-5 w-28 shrink-0 self-center transition-transform duration-300 group-hover:-translate-y-2 lg:mx-auto lg:-mb-5 lg:mr-auto lg:w-4/5 lg:max-w-44" />
           <article className={cx("flex min-w-0 flex-1 flex-col rounded-[1.25rem] py-5 pl-9 pr-5 lg:min-h-(--h) lg:px-5 lg:pb-6 lg:pt-9", steps && "lg:rounded-b-none", mascotTheme[g.mascot].bg)}
-            style={{ "--h": steps ? `${17 + i * 2.75}rem` : "18rem" } as CSSProperties}>
+            style={{ "--h": steps ? `${13.5 + i * 2.25}rem` : "18rem" } as CSSProperties}>
             <p className="font-display text-3xl font-bold leading-none lg:text-4xl">{ages(g.ageFromYears, g.ageToYears)}</p>
             <h3 className="mt-3 text-xl leading-tight"><Link href={`/grupe/${g.slug}`} className="after:absolute after:inset-0 group-hover:underline">{g.name}</Link></h3>
             <p className="mt-2">{g.shortDescription}</p>
@@ -45,7 +45,7 @@ export function GalleryCard({ gallery }: { gallery: Gallery }) {
         </div>
         <div className="p-5">
           <h3 className="text-xl"><Link href={`/galerie/${gallery.slug}`} className="after:absolute after:inset-0">{gallery.title}</Link></h3>
-          <p className="mt-1 text-sm text-muted">{[gallery.groupName, gallery.category, gallery.publishedAt && formatDate(gallery.publishedAt)].filter(Boolean).join(" · ")}</p>
+          <p className="mt-1 text-sm text-muted">{[gallery.groupName, gallery.category, gallery.publishedAt && formatDate(gallery.publishedAt)].filter(Boolean).join(", ")}</p>
           <p className="mt-3 flex gap-4 text-sm font-semibold">
             <span className="flex items-center gap-1.5"><Images className="size-4" aria-hidden />{plural(gallery.imageCount, "fotografie", "fotografii")}</span>
             {gallery.videoCount > 0 && <span className="flex items-center gap-1.5"><Video className="size-4" aria-hidden />{plural(gallery.videoCount, "video", "video")}</span>}

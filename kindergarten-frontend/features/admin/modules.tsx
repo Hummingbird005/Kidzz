@@ -25,11 +25,11 @@ function WithLookups({ children }: { children: (data: NonNullable<ReturnType<typ
 
 export function Groups() {
   const [tab, setTab] = useState("groups");
+  const tabs = <Tabs tabs={[["groups", "Grupe"], ["staff", "Educatoare și personal"]]} value={tab} onChange={setTab} />;
   return (
     <>
-      <Tabs tabs={[["groups", "Grupe"], ["staff", "Educatoare și personal"]]} value={tab} onChange={setTab} />
       <WithLookups>{(l) => tab === "groups" ? (
-        <ResourcePage key="g" title="Grupe" endpoint="groups" singular="grupă" statusFilter
+        <ResourcePage key="g" tabs={tabs} title="Grupe" endpoint="groups" singular="grupă" statusFilter
           text="Galeriile se asociază din modulul Galerii, activitățile din Programa, iar orarul din modulul Orar."
           columns={[
             { label: "Nume", sort: "name", render: (r) => <strong className="font-semibold">{r.name}</strong> },
@@ -53,7 +53,7 @@ export function Groups() {
             ...statusFields,
           ]} />
       ) : (
-        <ResourcePage key="s" title="Educatoare și personal" endpoint="educators" singular="persoană"
+        <ResourcePage key="s" tabs={tabs} title="Educatoare și personal" endpoint="educators" singular="persoană"
           columns={[{ label: "Nume", render: (r) => <strong className="font-semibold">{r.fullName}</strong> }, { label: "Funcție", render: (r) => r.title }]}
           fields={[
             { name: "fullName", label: "Nume complet", required: true, max: 150 },
@@ -158,11 +158,11 @@ export function ScheduleActivities({ id }: { id: number }) {
 
 export function Curriculum() {
   const [tab, setTab] = useState("programs");
+  const tabs = <Tabs tabs={[["programs", "Programe"], ["categories", "Categorii / domenii"]]} value={tab} onChange={setTab} />;
   return (
     <>
-      <Tabs tabs={[["programs", "Programe"], ["categories", "Categorii / domenii"]]} value={tab} onChange={setTab} />
       <WithLookups>{(l) => tab === "programs" ? (
-        <ResourcePage key="p" title="Programă educațională" endpoint="programs" singular="program" statusFilter
+        <ResourcePage key="p" tabs={tabs} title="Programă educațională" endpoint="programs" singular="program" statusFilter
           columns={[
             { label: "Titlu", sort: "title", render: (r) => <Link className="font-semibold text-brand hover:underline" href={`/admin/programa/${r.id}`}>{r.title}</Link> },
             { label: "Perioada", sort: "periodstart", render: (r) => (r.periodStart ? `${formatDate(r.periodStart)}${r.periodEnd ? ` – ${formatDate(r.periodEnd)}` : ""}` : "—") },
@@ -180,7 +180,7 @@ export function Curriculum() {
             ...statusFields,
           ]} />
       ) : (
-        <ResourcePage key="c" title="Categorii educaționale" endpoint="categories" singular="categorie"
+        <ResourcePage key="c" tabs={tabs} title="Categorii educaționale" endpoint="categories" singular="categorie"
           columns={[{ label: "Nume", render: (r) => <strong className="font-semibold">{r.name}</strong> }, { label: "Culoare", render: (r) => colors[r.color]?.label ?? r.color }, { label: "Ordine", render: (r) => r.sortOrder }]}
           fields={[
             { name: "name", label: "Nume", required: true, max: 100 },
@@ -263,11 +263,11 @@ const consentFields: Field[] = [
   { name: "notes", label: "Observații (ex. unde este formularul semnat)", type: "textarea", max: 1000 },
 ];
 
-export function Consents() {
+export function Consents({ tabs }: { tabs?: React.ReactNode }) {
   const can = useCan();
   if (!can("approve")) return null;
   return (
-    <ResourcePage title="Consimțăminte" endpoint="consents" singular="consimțământ"
+    <ResourcePage tabs={tabs} title="Consimțăminte" endpoint="consents" singular="consimțământ"
       text="Retragerea unui consimțământ ascunde imediat toate fotografiile asociate."
       columns={[
         { label: "Cod copil", render: (r) => <strong className="font-semibold">{r.childReference}</strong> }, { label: "Părinte / tutore", render: (r) => r.guardianName },

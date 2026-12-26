@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { HeroScene } from "@/components/illustrations/HeroScene";
@@ -12,13 +11,13 @@ export function Hero({ welcome, title, text, image }: { welcome: string; title: 
           <h1 className="mt-3 text-[2.75rem] sm:text-6xl xl:text-[4.25rem]">{title}</h1>
           <p className="mt-5 max-w-lg text-lg sm:text-xl">{text}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/contact" className="btn-primary !px-7 text-lg">Programați o vizită <ArrowRight className="size-5" aria-hidden /></Link>
+            <Link href="/contact" className="btn-primary !px-7 text-lg">Programați o vizită</Link>
             <Link href="/grupe" className="btn-secondary !px-7 text-lg">Vedeți grupele</Link>
           </div>
         </div>
         <HeroScene image={image} />
       </div>
-      <div aria-hidden className="h-9 bg-[#f3bf3c] sm:h-12" />
+      <div aria-hidden className="shelf h-9! sm:h-12!" />
     </section>
   );
 }
@@ -27,11 +26,11 @@ export function Hero({ welcome, title, text, image }: { welcome: string; title: 
 export function Facts({ items }: { items: { label: string; value: ReactNode; href?: string }[] }) {
   return (
     <section aria-label="Informații rapide" className="border-b border-ink/12">
-      <dl className="container-page grid sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="container-page grid grid-cols-2 gap-x-6 lg:grid-cols-4 lg:gap-x-0">
         {items.map(({ label, value, href }) => (
-          <div key={label} className="border-ink/12 py-5 max-sm:not-first:border-t lg:py-7 lg:pr-6 lg:not-first:border-l lg:not-first:pl-6">
+          <div key={label} className="border-ink/12 py-4 max-lg:nth-[n+3]:border-t lg:py-7 lg:pr-6 lg:not-first:border-l lg:not-first:pl-6">
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="mt-0.5 font-display text-xl font-semibold leading-snug">{href ? <Link href={href} className="hover:underline">{value}</Link> : value}</dd>
+            <dd className="mt-0.5 font-display text-lg font-semibold leading-snug sm:text-xl">{href ? <Link href={href} className="hover:underline">{value}</Link> : value}</dd>
           </div>
         ))}
       </dl>

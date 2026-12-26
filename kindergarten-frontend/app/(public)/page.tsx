@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, HandHeart, Heart, ShieldCheck, Trees, Utensils } from "lucide-react";
+import { BookOpen, HandHeart, Heart, ShieldCheck, Trees, Utensils } from "lucide-react";
 import Link from "next/link";
 import { Heading, Section } from "@/components/ui/Section";
 import { VisitCta } from "@/features/public/VisitCta";
@@ -45,7 +45,7 @@ export default async function Home() {
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
           <div>
             <h2 className="text-3xl leading-[1.15] sm:text-[2.75rem]">{s["home.about.text"]}</h2>
-            <Link href="/despre-noi" className="btn-secondary mt-8">Despre noi <ArrowRight className="size-5" aria-hidden /></Link>
+            <Link href="/despre-noi" className="btn-secondary mt-8">Despre noi</Link>
           </div>
           {s["home.about.image"]
             // eslint-disable-next-line @next/next/no-img-element
@@ -66,6 +66,7 @@ export default async function Home() {
             <Heading title="Cresc cu fiecare grupă" text="Fiecare vârstă are personajul ei, ritmul ei și activitățile potrivite." href="/grupe" link="Toate grupele" />
             <GroupSteps groups={groups} />
           </div>
+          <div aria-hidden className="shelf max-lg:hidden" />
         </section>
       )}
 
@@ -84,21 +85,19 @@ export default async function Home() {
       )}
 
       <Section>
-        <div className="grid gap-x-16 gap-y-2 lg:grid-cols-[1fr_1.8fr] lg:items-start">
           <Heading title="Pe ce vă puteți baza" />
-          <ul className="grid gap-x-10 sm:grid-cols-2">
+          <ul className="grid gap-x-10 border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-3">
             {lines(s["home.benefits"]).map((line, i) => {
               const [title, text] = line.split("|").map((x) => x.trim());
               const Glyph = benefitIcons[i % benefitIcons.length];
               return (
-                <li key={line} className="flex gap-4 border-t border-ink/15 py-6">
+                <li key={line} className="flex gap-4 border-b border-ink/15 py-5 sm:py-7">
                   <Glyph className="mt-0.5 size-7 shrink-0 text-brand" aria-hidden />
                   <div><h3 className="text-2xl leading-tight">{title}</h3>{text && <p className="mt-1.5 text-lg text-muted">{text}</p>}</div>
                 </li>
               );
             })}
           </ul>
-        </div>
       </Section>
 
       {galleries.items.length > 0 && (

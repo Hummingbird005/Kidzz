@@ -19,9 +19,9 @@ const watchMotion = (changed: () => void) => {
 
 /** Sky colours follow the hour of the activity: morning, noon, afternoon, rest. */
 function sky(time: string, icon: string) {
-  if (icon === "moon") return "from-[#cfc6f5] to-[#f0ecfd]";
+  if (icon === "moon") return "bg-lavender";
   const hour = Number(time.slice(0, 2));
-  return hour < 9 ? "from-[#ffd3ba] to-[#fff6d9]" : hour < 12 ? "from-[#bfe0f7] to-[#e6f7ee]" : hour < 15 ? "from-[#a9d3f2] to-[#fff6d9]" : "from-[#f9c9da] to-[#ffeee4]";
+  return hour < 9 ? "bg-peach" : hour < 15 ? "bg-sky" : "bg-pink";
 }
 
 /** An animated "film" of the day, drawn live from the timetable in the CMS. */
@@ -54,13 +54,13 @@ export function DayStory({ activities }: { activities: ScheduleActivity[] }) {
 
   return (
     <div ref={ref} className="overflow-hidden rounded-[1.25rem] border border-ink/12 bg-white text-ink">
-      <div className={cx("relative h-[26rem] overflow-hidden bg-gradient-to-b transition-colors duration-1000 sm:h-[30rem]", sky(current.startTime, current.icon))}>
+      <div className={cx("relative h-[25rem] overflow-hidden transition-colors duration-1000 sm:h-[27rem]", sky(current.startTime, current.icon))}>
         {/* Sun (or moon) crossing the sky as the day goes on. */}
         <span aria-hidden className="absolute inset-0 transition-transform duration-[1200ms] ease-in-out" style={{ transform: `translate(${6 + progress * 80}%, ${20 - Math.sin(progress * Math.PI) * 14}%)` }}>
-          <span className={cx("block size-20 rounded-full", night ? "bg-white shadow-[0_0_50px_#fff]" : "bg-amber-300 shadow-[0_0_60px_#ffd45c]")} />
+          <span className={cx("block size-20 rounded-full", night ? "bg-white" : "bg-butter")} />
         </span>
-        <Cloud className="anim-drift absolute left-[8%] top-[22%] w-32 text-white" />
-        <Cloud className="anim-drift absolute right-[12%] top-[12%] w-24 text-white/80 [animation-delay:-5s]" />
+        <Cloud className="anim-drift absolute left-[24%] top-[14%] w-28 text-white" />
+        <Cloud className="anim-drift absolute right-[14%] top-[8%] w-24 text-white [animation-delay:-5s]" />
         {night && [[12, 10], [34, 6], [58, 16], [76, 8], [90, 24]].map(([left, top]) => (
           <span key={left} aria-hidden className="absolute w-4" style={{ left: `${left}%`, top: `${top}%` }}><Star className="anim-twinkle w-4 text-white" /></span>
         ))}

@@ -23,10 +23,14 @@ export default async function Events() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PageHero title="Activități și evenimente" text="Serbări, ateliere și zile speciale." mascot="Bunny" tone="bg-mint" />
-      <Section><Calendar events={events} today={today} /></Section>
-      <Section className="!pt-0">
-        <Heading title="Urmează" />
-        {upcoming.length ? list(upcoming) : <EmptyState title="Nu sunt evenimente programate" />}
+      <Section>
+        <div className="grid gap-12 lg:grid-cols-[1fr_24rem] lg:items-start lg:gap-16">
+          <div>
+            <Heading title="Urmează" />
+            {upcoming.length ? list(upcoming) : <EmptyState title="Nu sunt evenimente programate" />}
+          </div>
+          <div className="lg:sticky lg:top-24"><Calendar events={events} today={today} /></div>
+        </div>
       </Section>
       {past.length > 0 && <Section className="bg-lavender-soft"><Heading title="Evenimente trecute" />{list(past)}</Section>}
       <VisitCta />
