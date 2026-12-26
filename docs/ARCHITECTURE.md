@@ -96,6 +96,6 @@ Regula se verifică la fiecare cerere `/api/v1/media/{id}`, deci retragerea cons
 
 - **Fără `loading.tsx` pe paginile publice:** conținutul vine în primul HTML. În locul scheletului, meniul arată o bară cât se încarcă pagina următoare.
 - **Fonturi:** câte un fișier per familie (`assets/fonts`), redus la alfabetul latin cu diacritice și preîncărcat prin `next/font/local`.
-- **Animații în CSS.** Motion se încarcă doar unde este folosit (galerie foto, programa educațională și panoul de administrare).
+- **Animații în CSS.** Motion se încarcă doar unde este folosit (galerie foto și programa educațională).
 - **Caruselul** folosește derularea nativă cu scroll-snap, fără Swiper.
 - **Validarea formularului de contact** (Zod) se descarcă abia când vizitatorul începe completarea.
