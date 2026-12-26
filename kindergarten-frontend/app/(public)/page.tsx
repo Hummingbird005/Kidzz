@@ -60,6 +60,14 @@ export default async function Home() {
         </div>
       </Section>
 
+      {s["home.video"] && (
+        <Section className="!pt-0">
+          <Heading title="Faceți cunoștință cu noi" />
+          {/* "#t" makes iPhones show the first picture instead of a blank box. */}
+          <video controls playsInline preload="metadata" src={`${s["home.video"]}#t=0.001`} aria-label="Film de prezentare a grădiniței" className="aspect-video w-full rounded-[1.25rem] bg-ink" />
+        </Section>
+      )}
+
       {groups.length > 0 && (
         <section className="overflow-hidden bg-sky-soft pt-14 sm:pt-20">
           <div className="container-page max-lg:pb-14">
@@ -74,13 +82,6 @@ export default async function Home() {
         <Section className="bg-brand text-white">
           <Heading title="O zi la grădiniță" text="De la primul „bună dimineața” până la ultimul joc." href="/program-zilnic" link="Programul complet" />
           <DayStory activities={schedule.activities} />
-        </Section>
-      )}
-
-      {s["home.video"] && (
-        <Section>
-          <Heading title="Vizitați-ne în câteva minute" />
-          <video controls playsInline preload="metadata" src={s["home.video"]} aria-label="Film de prezentare a grădiniței" className="aspect-video w-full rounded-[1.25rem] bg-ink" />
         </Section>
       )}
 

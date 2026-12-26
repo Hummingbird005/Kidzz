@@ -1,3 +1,4 @@
+using Kindergarten.Application.Abstractions;
 using Kindergarten.Domain.Entities;
 using Kindergarten.Domain.Enums;
 using Kindergarten.Domain.Rules;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Kindergarten.Infrastructure.Persistence;
 
-public sealed class Seeder(AppDbContext db, RoleManager<IdentityRole> roles, UserManager<ApplicationUser> users)
+public sealed class Seeder(AppDbContext db, RoleManager<IdentityRole> roles, UserManager<ApplicationUser> users, IFileStorage storage)
 {
     /// <summary>Roles and reference data every installation needs. Safe to run repeatedly.</summary>
     public async Task SeedAsync()
@@ -40,6 +41,29 @@ public sealed class Seeder(AppDbContext db, RoleManager<IdentityRole> roles, Use
         var result = await users.CreateAsync(user, password);
         if (result.Succeeded) result = await users.AddToRoleAsync(user, Roles.SuperAdmin);
         return result.Succeeded ? null : string.Join(" ", result.Errors.Select(e => e.Description));
+    }
+
+    /// <summary>
+    /// Puts the drawn presentation film on the home page, through the media library like any other file.
+    /// Once an administrator has saved this setting, even as empty, their choice stays.
+    /// </summary>
+    public async Task SeedFilmAsync(string path)
+    {
+        const string key = "home.video";
+        if (await db.SiteSettings.AnyAsync(s => s.Key == key)) return;
+        await using var content = File.OpenRead(path);
+        // Drawn characters only, so there is nobody to ask for consent.
+        var film = new MediaAsset
+        {
+            Kind = MediaKind.Video, Title = "Film de prezentare", ContentType = "video/mp4", SizeBytes = content.Length,
+            ContainsChildren = false, ApprovalStatus = ApprovalStatus.Approved, ApprovedAt = DateTime.UtcNow,
+        };
+        film.StorageKey = film.PublicId.ToString("N");
+        await storage.SaveAsync($"{film.StorageKey}/file.mp4", content, default);
+        db.MediaAssets.Add(film);
+        db.SiteSettings.Add(new SiteSetting { Key = key, Value = film.PublicId.ToString() });
+        try { await db.SaveChangesAsync(); }
+        catch { storage.DeleteFolder(film.StorageKey); throw; }
     }
 
     /// <summary>Optional starting content, editable from the CMS. Contains no people and no photos.</summary>

@@ -66,4 +66,7 @@ apoi `dotnet Kindergarten.API.dll create-superadmin`. Ștergeți variabilele dup
 5. După un eveniment: **Evenimente → Album nou**, apoi adăugați fotografiile. Albumul apare în galerie la data evenimentului.
 
 `seed --demo` adaugă grupe, orar, anunțuri, evenimente și un program exemplu (fără persoane și fără fotografii).
+Tot ea pune pe prima pagină filmul de prezentare desenat, dacă setarea „Film de prezentare” nu a fost încă salvată. Se poate rula și pe o
+instalare existentă: dacă există deja grupe, adaugă numai filmul. Îl schimbați din **Configurări site → Pagina principală**.
+În film apare numele „Grădinița Curcubeul”, deci înlocuiți-l dacă grădinița are alt nume.
 Editați-le sau ștergeți-le înainte de lansare.
