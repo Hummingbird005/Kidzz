@@ -26,7 +26,7 @@ export function SettingsPage() {
       </PageTitle>
       {[...new Set(data.map((s) => s.section))].map((section) => (
         <fieldset key={section} className="card mb-5 grid gap-4 p-5 md:grid-cols-2">
-          <legend className="float-left mb-2 font-display text-lg font-semibold md:col-span-2">{section}</legend>
+          <legend className="float-left mb-2 font-display text-lg font-extrabold md:col-span-2">{section}</legend>
           {data.filter((s) => s.section === section).map((s) => {
             const value = changes[s.key] ?? s.value;
             const preview = changes[s.key] === undefined ? s.preview : previews[s.key];

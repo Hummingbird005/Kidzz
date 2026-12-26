@@ -224,3 +224,26 @@ test("files above 10 MB pass through the website proxy intact", async ({ page })
   await page.locator('input[type="file"]').setInputFiles({ name: `clip-${stamp}.mp4`, mimeType: "video/mp4", buffer: video });
   await expect(page.getByRole("button", { name: `Detalii clip-${stamp}` })).toBeVisible({ timeout: 30_000 });
 });
+
+test("Romanian letters come from the same font as the rest of the text", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  // One heading and one paragraph containing every Romanian diacritic.
+  await page.evaluate(() => {
+    document.querySelector("h1")!.textContent = "Grădiniță: ăâîșț ĂÂÎȘȚ";
+    document.querySelector("h1 ~ p")!.textContent = "Învățăm și creștem: ăâîșț ĂÂÎȘȚ";
+  });
+  // The new letters may need another font subset, which is fetched on demand.
+  await page.waitForTimeout(500);
+  await page.evaluate(() => document.fonts.ready);
+  const { root } = await cdp.send("DOM.getDocument", { depth: -1 });
+  for (const selector of ["h1", "h1 ~ p"]) {
+    const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+    expect(fonts.map((f) => f.familyName), selector).toHaveLength(1);
+    expect(fonts[0].familyName, selector).toContain("Nunito");
+  }
+});

@@ -4,7 +4,7 @@ Direcție: *playful, modern, warm, premium, educational*. Sursa de adevăr: `kin
 
 - **Culori:** crem `#fffbf3` (fundal), cerneală `#2d2a4a` (text), violet `#5b4bb7` (acțiuni); pasteluri mentă, cer, galben,
   piersică, lavandă, roz, fiecare cu variantă „soft” pentru fundalul secțiunilor. Pastelurile nu se folosesc pentru text.
-- **Tipografie:** Fredoka (titluri), Nunito (text), găzduite local.
+- **Tipografie:** Nunito pentru titluri (extra-bold) și text, găzduit local. Fredoka a fost exclus: îi lipsesc ă, ș, ț.
 - **Forme:** carduri cu colțuri mari, umbre discrete, butoane „pill”, separatoare ondulate.
 - **Personaje** (`components/illustrations/Mascot.tsx`): Albinuța, Fluturașul, Buburuza, Iepurașul, Ursulețul, cu aceeași față.
   Decor: nor, stea, floare, curcubeu, val.

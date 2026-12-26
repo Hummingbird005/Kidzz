@@ -13,7 +13,7 @@
 
 ## Teste executate
 - `dotnet test`: 47/47 (unitare și integrare pe SQL Server 2022 în container).
-- Playwright: 8/8 fluxuri, inclusiv axe WCAG 2 A/AA pe paginile publice și de administrare, și ecran de 360px.
+- Playwright: 9/9 fluxuri, inclusiv axe WCAG 2 A/AA pe paginile publice și de administrare, și ecran de 360px.
 - `next build` cu verificare TypeScript; publicare `win-x64`; script de migrare idempotent.
 - Manual: mod Production (cookie `Secure`, `HttpOnly`, `SameSite=Strict`), upload de 120 MB prin proxy.
 - Lighthouse (local, 3 pagini): accesibilitate 100, bune practici 100, SEO 100, performanță 79–87 mobil, 84 desktop (doar acasă).

@@ -87,7 +87,7 @@ export function EventCard({ event }: { event: EventItem }) {
   return (
     <article className="card flex gap-4 p-5 sm:gap-6">
       <div className="grid size-20 shrink-0 place-content-center rounded-3xl bg-mint text-center">
-        <span className="font-display text-3xl font-semibold leading-none">{dayOf(event.startsAt)}</span>
+        <span className="font-display text-3xl font-extrabold leading-none">{dayOf(event.startsAt)}</span>
         <span className="text-sm font-extrabold uppercase">{monthOf(event.startsAt)}</span>
       </div>
       <div className="min-w-0 flex-1">

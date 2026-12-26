@@ -18,7 +18,8 @@
   --color-lavender-soft: #f0ecfd;
   --color-pink: #f9c9da;
   --color-pink-soft: #fdeaf1;
-  --font-display: "Fredoka Variable", "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  /* Headings use the same family as the text: it has every Romanian letter (ă â î ș ț). */
+  --font-display: "Nunito Variable", ui-rounded, system-ui, sans-serif;
   --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
   --shadow-soft: 0 10px 30px -12px rgb(45 42 74 / 0.18);
   --shadow-lift: 0 18px 40px -14px rgb(45 42 74 / 0.28);
@@ -27,7 +28,7 @@
 @layer base {
   html { scroll-behavior: smooth; }
   body { @apply bg-cream font-sans text-ink antialiased; }
-  h1, h2, h3, h4 { @apply font-display font-semibold text-balance; }
+  h1, h2, h3, h4 { @apply font-display font-extrabold text-balance; }
   :focus-visible { outline: 3px solid var(--color-violet); outline-offset: 3px; border-radius: 6px; }
 }
 

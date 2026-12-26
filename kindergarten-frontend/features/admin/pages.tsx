@@ -45,7 +45,7 @@ export function DashboardPage() {
       <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
         {stats.map(([label, value, tone, href]) => (
           <li key={label}><Link href={href} className={cx("block rounded-3xl p-5 transition hover:-translate-y-1 hover:shadow-soft", tone)}>
-            <span className="block font-display text-4xl font-semibold">{value}</span><span className="text-sm font-bold text-muted">{label}</span>
+            <span className="block font-display text-4xl font-extrabold">{value}</span><span className="text-sm font-bold text-muted">{label}</span>
           </Link></li>
         ))}
       </ul>

@@ -1,4 +1,3 @@
-import "@fontsource-variable/fredoka";
 import "@fontsource-variable/nunito";
 import "@/styles/globals.css";
 import type { Metadata, Viewport } from "next";

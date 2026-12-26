@@ -58,11 +58,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <MeContext.Provider value={me}>
       <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
         <div className="flex items-center justify-between border-b border-ink/10 bg-white px-4 py-3 lg:hidden">
-          <span className="font-display font-semibold">Administrare</span>
+          <span className="font-display font-extrabold">Administrare</span>
           <button type="button" aria-expanded={open} aria-label="Meniu" onClick={() => setOpen(!open)}>{open ? <X aria-hidden /> : <Menu aria-hidden />}</button>
         </div>
         <aside className={cx("border-r border-ink/10 bg-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col", open ? "flex flex-col" : "hidden")}>
-          <Link href="/admin" className="flex items-center gap-2 px-4 py-4"><Mascot kind="Bee" className="size-10" /><span className="font-display text-lg font-semibold">Administrare</span></Link>
+          <Link href="/admin" className="flex items-center gap-2 px-4 py-4"><Mascot kind="Bee" className="size-10" /><span className="font-display text-lg font-extrabold">Administrare</span></Link>
           <nav aria-label="Meniu administrativ" className="flex-1 overflow-y-auto px-3">
             {menu.filter(([, , , permission]) => !permission || me.permissions.includes(permission)).map(([href, label, Glyph]) => (
               <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}

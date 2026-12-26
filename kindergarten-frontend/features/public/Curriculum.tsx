@@ -22,7 +22,7 @@ export function Curriculum({ categories, programs }: { categories: Category[]; p
               <button type="button" aria-pressed={selected === c.id} onClick={() => setSelected(selected === c.id ? null : c.id)}
                 className={cx("card h-full w-full cursor-pointer p-5 text-left transition hover:-translate-y-1", selected === c.id && "ring-3 !ring-violet")}>
                 <span className={cx("mb-3 grid size-12 place-items-center rounded-2xl", tone.bg)}><Icon name={c.icon} className="size-6" /></span>
-                <span className="block font-display text-lg font-semibold leading-tight">{c.name}</span>
+                <span className="block font-display text-lg font-extrabold leading-tight">{c.name}</span>
                 <span className="mt-1.5 block text-sm text-muted">{c.description}</span>
               </button>
             </li>
