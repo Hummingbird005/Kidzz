@@ -28,6 +28,8 @@ export interface ResourceProps {
   /** filter by publication state */
   statusFilter?: boolean;
   rowActions?: (row: Row) => ReactNode;
+  /** the first column already links to a page of its own */
+  linked?: boolean;
   /** enables up/down buttons; receives the ids in their new order */
   onReorder?: (ids: number[]) => Promise<unknown>;
 }
@@ -49,8 +51,11 @@ export function ResourcePage(p: ResourceProps) {
   const query = new URLSearchParams({ page: String(page), pageSize: p.onReorder ? "100" : "15", search: term, status, sort, ...p.params }).toString();
   const { data, error } = useQuery({ queryKey: [p.endpoint, query], queryFn: () => request<Paged<Row>>("GET", `admin/${p.endpoint}?${query}`) });
 
-  // "?nou" in the address opens an empty form, for the shortcuts on the dashboard.
-  useEffect(() => { if (new URLSearchParams(window.location.search).has("nou")) setEditing({}); }, []);
+  // "?nou" in the address opens a new form, for shortcuts from other pages; other parameters fill in its fields.
+  useEffect(() => {
+    const { nou, id: _, ...preset } = Object.fromEntries(new URLSearchParams(window.location.search));
+    if (nou !== undefined) setEditing(preset);
+  }, []);
 
   const close = async () => {
     if (!dirty.current || (await confirm({ title: "Renunțați la modificări?", text: "Ce ați completat și nu ați salvat se va pierde.", action: "Renunță la modificări", danger: true }))) setEditing(null);
@@ -108,7 +113,7 @@ export function ResourcePage(p: ResourceProps) {
                   {p.columns.map((c, n) => (
                     <td key={c.label} data-label={c.label}>
                       {/* The first column opens the row, unless it already links to a page of its own. */}
-                      {n === 0 && !p.rowActions ? <button type="button" className="cursor-pointer text-left hover:underline" onClick={() => setEditing(row)}>{c.render(row)}</button> : c.render(row)}
+                      {n === 0 && !p.linked ? <button type="button" className="cursor-pointer text-left hover:underline" onClick={() => setEditing(row)}>{c.render(row)}</button> : c.render(row)}
                     </td>
                   ))}
                   <td>

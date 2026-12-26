@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Kindergarten.API.Controllers;
 
 public sealed record Lookup(int Id, string Name);
-public sealed record Lookups(List<Lookup> Groups, List<Lookup> Educators, List<Lookup> Categories, List<Lookup> Documents, List<Lookup> Consents);
+public sealed record Lookups(List<Lookup> Groups, List<Lookup> Educators, List<Lookup> Categories, List<Lookup> Documents, List<Lookup> Events, List<Lookup> Consents);
 public sealed record ApprovalRequest(int[] Ids, ApprovalStatus Status);
 
 [ApiController, Route("api/v1/admin"), Authorize(Roles = $"{Roles.SuperAdmin},{Roles.Admin},{Roles.Editor}")]
@@ -27,6 +27,7 @@ public sealed class AdminController(IAppDbContext db, ICurrentUser user) : Contr
         await db.Educators.OrderBy(e => e.FullName).Select(e => new Lookup(e.Id, e.FullName)).ToListAsync(ct),
         await db.EducationalCategories.OrderBy(c => c.SortOrder).Select(c => new Lookup(c.Id, c.Name)).ToListAsync(ct),
         await db.Documents.OrderBy(d => d.Title).Select(d => new Lookup(d.Id, d.Title)).ToListAsync(ct),
+        await db.Events.OrderByDescending(e => e.StartsAt).Select(e => new Lookup(e.Id, e.Title)).ToListAsync(ct),
         user.Has(Permissions.Approve)
             ? await db.MediaConsents.OrderBy(c => c.ChildReference).Select(c => new Lookup(c.Id, c.ChildReference + " – " + c.GuardianName)).ToListAsync(ct)
             : []);

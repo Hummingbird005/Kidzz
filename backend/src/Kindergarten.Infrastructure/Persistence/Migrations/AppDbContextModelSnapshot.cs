@@ -742,6 +742,9 @@ namespace Kindergarten.Infrastructure.Persistence.Migrations
                         .HasMaxLength(-1)
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("EventId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("GroupId")
                         .HasColumnType("int");
 
@@ -781,6 +784,8 @@ namespace Kindergarten.Infrastructure.Persistence.Migrations
                     b.HasIndex("Category");
 
                     b.HasIndex("CoverImageId");
+
+                    b.HasIndex("EventId");
 
                     b.HasIndex("GroupId");
 
@@ -1503,12 +1508,18 @@ namespace Kindergarten.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CoverImageId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Kindergarten.Domain.Entities.Event", "Event")
+                        .WithMany("Galleries")
+                        .HasForeignKey("EventId");
+
                     b.HasOne("Kindergarten.Domain.Entities.Group", "Group")
                         .WithMany("Galleries")
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("CoverImage");
+
+                    b.Navigation("Event");
 
                     b.Navigation("Group");
                 });
@@ -1673,6 +1684,11 @@ namespace Kindergarten.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Kindergarten.Domain.Entities.Educator", b =>
                 {
                     b.Navigation("Groups");
+                });
+
+            modelBuilder.Entity("Kindergarten.Domain.Entities.Event", b =>
+                {
+                    b.Navigation("Galleries");
                 });
 
             modelBuilder.Entity("Kindergarten.Domain.Entities.Gallery", b =>

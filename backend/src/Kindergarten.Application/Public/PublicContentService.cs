@@ -59,7 +59,7 @@ public sealed class PublicContentService(IAppDbContext db, IClock clock)
 
     private IQueryable<Gallery> PublishedGalleries => db.Galleries.AsNoTracking()
         .Where(g => g.Status == ContentStatus.Published && g.Visibility == GalleryVisibility.Public)
-        .Include(g => g.Group)
+        .Include(g => g.Group).Include(g => g.Event)
         .Include(g => g.CoverImage!).ThenInclude(m => m.Consents).ThenInclude(c => c.MediaConsent)
         .Include(g => g.Images).ThenInclude(i => i.MediaAsset).ThenInclude(m => m.Consents).ThenInclude(c => c.MediaConsent)
         .Include(g => g.Videos).ThenInclude(v => v.MediaAsset!).ThenInclude(m => m.Consents).ThenInclude(c => c.MediaConsent);
@@ -81,7 +81,10 @@ public sealed class PublicContentService(IAppDbContext db, IClock clock)
         var cover = g.CoverImage is not null && !hidden.Contains(g.CoverImage.Id) ? Safe(g.CoverImage) : null;
         var published = g.Group?.Status == ContentStatus.Published ? g.Group : null;
         return new(g.Id, g.Title, g.Slug, g.Description, g.Category, published?.Name, published?.Slug, g.PublishedAt,
-            cover ?? images.FirstOrDefault()?.Image, images.Count, Videos(g, hidden).Count());
+            cover ?? images.FirstOrDefault()?.Image, images.Count, Videos(g, hidden).Count(),
+            g.Event is { Status: ContentStatus.Published } e ? new(e.Title, e.Slug, e.StartsAt, e.Location) : null,
+            // The chosen cover leads the mosaic when it is one of the album's photos.
+            images.OrderByDescending(i => cover is not null && i.Image.Url == cover.Url).Take(5).ToList());
     }
 
     public async Task<PagedResult<GalleryCardDto>> GalleriesAsync(ListQuery q, string? groupSlug, CancellationToken ct)
@@ -91,7 +94,8 @@ public sealed class PublicContentService(IAppDbContext db, IClock clock)
         if (!string.IsNullOrWhiteSpace(groupSlug)) query = query.Where(g => g.Group!.Slug == groupSlug);
         if (!string.IsNullOrWhiteSpace(q.Category)) query = query.Where(g => g.Category == q.Category);
         if (!string.IsNullOrWhiteSpace(q.Search)) query = query.Where(g => g.Title.Contains(q.Search));
-        return await query.OrderByDescending(g => g.PublishedAt).ThenByDescending(g => g.Id).AsSplitQuery()
+        // Albums follow the date of their event; the others, the date they were published.
+        return await query.OrderByDescending(g => g.Event != null && g.Event.Status == ContentStatus.Published ? g.Event.StartsAt : g.PublishedAt).ThenByDescending(g => g.Id).AsSplitQuery()
             .ToPageAsync(q, g => GalleryCard(g, hidden), ct);
     }
 
@@ -177,8 +181,12 @@ public sealed class PublicContentService(IAppDbContext db, IClock clock)
             .Include(e => e.Image!).ThenInclude(m => m.Consents).ThenInclude(c => c.MediaConsent)
             .OrderBy(e => e.StartsAt).Take(200).AsSplitQuery().ToListAsync(ct);
         var hidden = await PrivateMediaAsync(ct);
+        var ids = events.Select(e => e.Id).ToList();
+        var albums = (await PublishedGalleries.Where(g => g.EventId != null && ids.Contains(g.EventId.Value)).AsSplitQuery().ToListAsync(ct))
+            .ToLookup(g => g.EventId, g => new EventAlbumDto(g.Title, g.Slug, Images(g, hidden).Count(), Videos(g, hidden).Count()));
         return events.Select(e => new EventDto(e.Id, e.Title, e.Slug, e.Description, e.StartsAt, e.EndsAt, e.Location, e.Group?.Name,
-            e.Image is not null && !hidden.Contains(e.Image.Id) ? Safe(e.Image) : null)).ToList();
+            e.Image is not null && !hidden.Contains(e.Image.Id) ? Safe(e.Image) : null,
+            albums[e.Id].Where(a => a.ImageCount + a.VideoCount > 0).ToList())).ToList();
     }
 
     public async Task<IReadOnlyList<PublicDocumentDto>> DocumentsAsync(CancellationToken ct)

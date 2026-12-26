@@ -146,6 +146,44 @@ public class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task AlbumBelongsToAnEventAndOutlivesIt()
+    {
+        var admin = await api.SignInAsync(SuperEmail);
+        var anonymous = api.CreateClient();
+        object EventBody(string status) => new { title = "Serbarea de iarnă", description = "", startsAt = DateTime.UtcNow.AddDays(-3), location = "Sala mare", status };
+        var eventId = (await ReadAsync(await admin.PostAsJsonAsync("/api/v1/admin/events", EventBody("Published")))).GetProperty("id").GetInt32();
+        object Album(int? forEvent) => new { title = "Poze de la serbare", description = "", category = "", visibility = "Public", eventId = forEvent, status = "Published" };
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsJsonAsync("/api/v1/admin/galleries", Album(999_999))).StatusCode);
+        var album = await ReadAsync(await admin.PostAsJsonAsync("/api/v1/admin/galleries", Album(eventId)));
+        Assert.Equal("Serbarea de iarnă", album.GetProperty("eventTitle").GetString());
+        var galleryId = album.GetProperty("id").GetInt32();
+        var slug = album.GetProperty("slug").GetString();
+
+        var media = (await ReadAsync(await admin.PostAsync("/api/v1/admin/media", Upload(Png(), "decor.png", "image/png"))))[0].GetProperty("id").GetInt32();
+        (await admin.PostAsJsonAsync($"/api/v1/admin/galleries/{galleryId}/media", new[] { media })).EnsureSuccessStatusCode();
+
+        async Task<JsonElement> Card() => (await anonymous.GetFromJsonAsync<JsonElement>($"/api/v1/galleries/{slug}")).GetProperty("gallery");
+        async Task<int> AlbumsOnEvent() => (await anonymous.GetFromJsonAsync<JsonElement>("/api/v1/events")).EnumerateArray()
+            .Single(e => e.GetProperty("id").GetInt32() == eventId).GetProperty("albums").GetArrayLength();
+
+        // An unapproved photo shows up neither in the mosaic nor on the event.
+        Assert.Equal(0, (await Card()).GetProperty("preview").GetArrayLength());
+        Assert.Equal(0, await AlbumsOnEvent());
+        await ReadAsync(await admin.PutAsJsonAsync($"/api/v1/admin/media/{media}", new { title = "Decor", altText = "", containsChildren = false, consentIds = Array.Empty<int>() }));
+        await ReadAsync(await admin.PostAsJsonAsync("/api/v1/admin/media/approval", new { ids = new[] { media }, status = "Approved" }));
+        Assert.Equal(1, (await Card()).GetProperty("preview").GetArrayLength());
+        Assert.Equal(1, await AlbumsOnEvent());
+        Assert.Equal("Sala mare", (await Card()).GetProperty("event").GetProperty("location").GetString());
+
+        // A draft event is not revealed through its album.
+        await ReadAsync(await admin.PutAsJsonAsync($"/api/v1/admin/events/{eventId}", EventBody("Draft")));
+        Assert.Equal(JsonValueKind.Null, (await Card()).GetProperty("event").ValueKind);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/v1/admin/events/{eventId}")).StatusCode);
+        Assert.Equal(1, (await Card()).GetProperty("imageCount").GetInt32());
+    }
+
+    [Fact]
     public async Task PhotoIsPublicOnlyWithApprovalConsentAndPublishedGallery()
     {
         var admin = await api.SignInAsync(SuperEmail);
