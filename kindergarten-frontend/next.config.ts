@@ -21,8 +21,10 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Always put metadata in <head>, for every client, instead of streaming it in later.
+  htmlLimitedBots: /.*/,
   // Large uploads pass through the rewrite below; in production prefer routing /api at the reverse proxy.
-  experimental: { proxyTimeout: 300_000 },
+  experimental: { proxyTimeout: 300_000, proxyClientMaxBodySize: "210mb" },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${api}/api/:path*` }];
   },

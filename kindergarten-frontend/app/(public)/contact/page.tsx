@@ -18,11 +18,11 @@ export default async function Contact() {
       <PageHero title="Contact" text="Scrieți-ne sau sunați-ne. Ne bucurăm să vă primim în vizită." mascot="Bee" tone="bg-sky-soft" />
       <Section>
         <div className="grid gap-8 lg:grid-cols-2">
-          <ul className="space-y-4">
+          <ul className="min-w-0 space-y-4">
             {rows.map(({ icon: Glyph, ...row }) => (
               <li key={row.label} className="card flex items-center gap-4 p-5">
                 <span className={`grid size-13 shrink-0 place-items-center rounded-2xl ${row.tone}`}><Glyph className="size-6" aria-hidden /></span>
-                <div><h2 className="text-sm font-bold text-muted">{row.label}</h2>
+                <div className="min-w-0 break-words"><h2 className="text-sm font-bold text-muted">{row.label}</h2>
                   {row.href ? <a href={row.href} className="text-lg font-extrabold hover:underline">{row.value}</a> : <p className="text-lg font-extrabold">{row.value}</p>}</div>
               </li>
             ))}

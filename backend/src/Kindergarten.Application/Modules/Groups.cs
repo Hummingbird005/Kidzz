@@ -103,6 +103,13 @@ public sealed class EducatorService(IAppDbContext db, ICurrentUser user, IClock 
     protected override IQueryable<Educator> Query() => Db.Educators.Include(e => e.Photo);
     protected override IQueryable<Educator> Search(IQueryable<Educator> q, string t) => q.Where(e => e.FullName.Contains(t));
     protected override IOrderedQueryable<Educator> DefaultOrder(IQueryable<Educator> q) => q.OrderBy(e => e.FullName);
+    protected override async Task GuardAsync(Educator e, CancellationToken ct)
+    {
+        if (!CurrentUser.Has(Permissions.Publish) &&
+            await Db.GroupEducators.AnyAsync(x => x.EducatorId == e.Id && x.Group.Status == ContentStatus.Published, ct))
+            throw new ForbiddenException("Persoana apare pe site; doar un administrator îi poate modifica datele.");
+    }
+
     protected override EducatorDto Map(Educator e) => new(e.Id, e.FullName, e.Title, e.Bio, e.PhotoId, ImageDto.From(e.Photo));
 
     protected override async Task ApplyAsync(EducatorInput i, Educator e, CancellationToken ct)

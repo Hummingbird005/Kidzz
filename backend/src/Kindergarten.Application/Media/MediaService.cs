@@ -167,7 +167,9 @@ public sealed class MediaService(IAppDbContext db, ICurrentUser user, IClock clo
         var ext = asset.ContentType switch { "video/mp4" => ".mp4", "video/webm" => ".webm", "application/pdf" => ".pdf", _ => ".webp" };
         var file = asset.Kind == MediaKind.Image ? $"{variant}.webp" : $"file{ext}";
         var stream = storage.OpenRead($"{asset.StorageKey}/{file}") ?? throw new NotFoundException();
-        return new(stream, asset.ContentType, isPublic, Slug.From(asset.Title) + ext);
+        // Photo titles default to the uploaded file name, which may name a child: never send it out.
+        var name = asset.Kind == MediaKind.Document ? Slug.From(asset.Title) : asset.PublicId.ToString("N");
+        return new(stream, asset.ContentType, isPublic, name + ext);
     }
 
     private Task<bool> InRestrictedGalleryAsync(int id, CancellationToken ct) =>

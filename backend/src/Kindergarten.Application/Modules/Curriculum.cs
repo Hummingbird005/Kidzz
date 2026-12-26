@@ -39,6 +39,11 @@ public sealed class CategoryService(IAppDbContext db, ICurrentUser user, IClock 
         return Task.CompletedTask;
     }
 
+    // Categories are always visible on the public curriculum page.
+    protected override Task GuardAsync(EducationalCategory c, CancellationToken ct) =>
+        CurrentUser.Has(Permissions.Publish) ? Task.CompletedTask
+            : throw new ForbiddenException("Categoriile sunt vizibile public; doar un administrator le poate modifica.");
+
     protected override async Task BeforeDeleteAsync(EducationalCategory c, CancellationToken ct)
     {
         if (await Db.EducationalActivities.AnyAsync(a => a.CategoryId == c.Id, ct))

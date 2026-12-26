@@ -87,6 +87,11 @@ builder.Services.AddRateLimiter(o =>
         }));
     PerIp("login", 10, TimeSpan.FromMinutes(1));
     PerIp("contact", 5, TimeSpan.FromMinutes(10));
+    // A ceiling for the whole site, which still holds if a client manages to vary its apparent address.
+    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        context.Request.Path.StartsWithSegments("/api/v1/contact")
+            ? RateLimitPartition.GetFixedWindowLimiter("contact-total", _ => new FixedWindowRateLimiterOptions { PermitLimit = 100, Window = TimeSpan.FromHours(1) })
+            : RateLimitPartition.GetNoLimiter("other"));
 });
 
 builder.Services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));

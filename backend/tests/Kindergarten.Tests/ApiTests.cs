@@ -91,6 +91,42 @@ public class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task EditorCannotChangeContentThatIsAlreadyPublic()
+    {
+        var super = await api.SignInAsync(SuperEmail);
+        var editor = await UserAsync(super, "Editor", "groups", "curriculum");
+
+        var person = new { fullName = "Persoană Test", title = "Educatoare", bio = "" };
+        var personId = (await ReadAsync(await super.PostAsJsonAsync("/api/v1/admin/educators", person))).GetProperty("id").GetInt32();
+        await ReadAsync(await super.PostAsJsonAsync("/api/v1/admin/groups", new
+        {
+            name = "Grupa cu educatoare", shortDescription = "", description = "", educationalInfo = "", ageFromYears = 3, ageToYears = 4,
+            mascot = "Bear", sortOrder = 9, educatorIds = new[] { personId }, assistantIds = Array.Empty<int>(), status = "Published",
+        }));
+        Assert.Equal(HttpStatusCode.Forbidden, (await editor.PutAsJsonAsync($"/api/v1/admin/educators/{personId}", person)).StatusCode);
+
+        var category = new { name = $"Categorie {Guid.NewGuid():N}", description = "", icon = "book", color = "mint", sortOrder = 50 };
+        var categoryId = (await ReadAsync(await super.PostAsJsonAsync("/api/v1/admin/categories", category))).GetProperty("id").GetInt32();
+        Assert.Equal(HttpStatusCode.Forbidden, (await editor.PutAsJsonAsync($"/api/v1/admin/categories/{categoryId}", category)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("clip.mp4", "video/mp4")]
+    public async Task LargeVideoCanBeUploadedAndStreamedInRanges(string name, string mime)
+    {
+        var admin = await api.SignInAsync(SuperEmail);
+        // Valid signature followed by 40 MB of padding: above Kestrel's 30 MB default.
+        var bytes = new byte[40 * 1024 * 1024];
+        "ftypisom"u8.CopyTo(bytes.AsSpan(4));
+        var media = (await ReadAsync(await admin.PostAsync("/api/v1/admin/media", Upload(bytes, name, mime))))[0];
+        var request = new HttpRequestMessage(HttpMethod.Get, media.GetProperty("url").GetString());
+        request.Headers.Range = new(0, 99);
+        var part = await admin.SendAsync(request);
+        Assert.Equal(HttpStatusCode.PartialContent, part.StatusCode);
+        Assert.Equal(100, (await part.Content.ReadAsByteArrayAsync()).Length);
+    }
+
+    [Fact]
     public async Task AdminCannotManageUsers()
     {
         var admin = await UserAsync(await api.SignInAsync(SuperEmail), "Admin");
@@ -153,6 +189,7 @@ public class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.OK, served.StatusCode);
         Assert.Equal("image/webp", served.Content.Headers.ContentType!.MediaType);
         Assert.Equal(1, await PublicCount());
+        Assert.DoesNotContain("poza", served.Content.Headers.ContentDisposition!.ToString());
 
         // Revoking the consent takes effect immediately.
         await ReadAsync(await admin.PutAsJsonAsync($"/api/v1/admin/consents/{consentId}", consentBody with { revoked = true }));
