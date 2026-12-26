@@ -1,7 +1,6 @@
 import { ArrowRight, CalendarDays, Images, MapPin, Users, Video } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Lift } from "@/animations/motion";
 import { Mascot, mascotTheme } from "@/components/illustrations/Mascot";
 import { ages, cx, dayOf, formatDate, formatDateTime, monthOf, plural } from "@/lib/format";
 import type { AnnouncementCard as Announcement, EventItem, GalleryCard as Gallery, GroupCard as Group, Image as Img } from "@/types";
@@ -38,8 +37,7 @@ export function GroupSteps({ groups }: { groups: Group[] }) {
 
 export function GalleryCard({ gallery }: { gallery: Gallery }) {
   return (
-    <Lift className="h-full">
-      <article className="card group relative h-full overflow-hidden">
+      <article className="card transition-transform duration-200 hover:-translate-y-1 group relative h-full overflow-hidden">
         <div className="aspect-[4/3] bg-sky-soft">
           {gallery.cover
             ? <Photo image={gallery.cover} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
@@ -54,7 +52,6 @@ export function GalleryCard({ gallery }: { gallery: Gallery }) {
           </p>
         </div>
       </article>
-    </Lift>
   );
 }
 

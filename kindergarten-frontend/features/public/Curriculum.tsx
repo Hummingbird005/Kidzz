@@ -1,6 +1,7 @@
 "use client";
 import { FileDown } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { MotionProvider } from "@/animations/motion";
 import Link from "next/link";
 import { useState } from "react";
 import { colors, Icon } from "@/components/ui/Icon";
@@ -13,7 +14,7 @@ export function Curriculum({ categories, programs }: { categories: Category[]; p
   const byId = new Map(categories.map((c) => [c.id, c]));
 
   return (
-    <>
+    <MotionProvider>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {categories.map((c) => {
           const tone = colors[c.color] ?? colors.mint;
@@ -63,6 +64,6 @@ export function Curriculum({ categories, programs }: { categories: Category[]; p
           ))}
         </AnimatePresence>
       </div>
-    </>
+    </MotionProvider>
   );
 }

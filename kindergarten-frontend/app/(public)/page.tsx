@@ -104,7 +104,7 @@ export default async function Home() {
       {galleries.items.length > 0 && (
         <Section className="bg-mint-soft">
           <Heading title="Din albumele noastre" href="/galerie" link="Toate galeriile" />
-          <Carousel slides={galleries.items.map((g) => ({ key: g.id, node: <GalleryCard gallery={g} /> }))} />
+          <Carousel label="Albume recente" slides={galleries.items.map((g) => ({ key: g.id, node: <GalleryCard gallery={g} /> }))} />
         </Section>
       )}
 

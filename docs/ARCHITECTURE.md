@@ -91,3 +91,11 @@ Regula se verifică la fiecare cerere `/api/v1/media/{id}`, deci retragerea cons
 | Upload mare prin proxy-ul Next.js | în producție se recomandă rutarea `/api` direct din reverse proxy |
 | IIS nu poate fi testat în mediul de dezvoltare Linux | se livrează `web.config` și ghid; verificarea pe Windows rămâne de făcut |
 | GDPR | funcționalitățile ajută, dar nu garantează conformitatea; vezi `docs/GDPR.md` |
+
+## Performanța site-ului public
+
+- **Fără `loading.tsx` pe paginile publice:** conținutul vine în primul HTML. În locul scheletului, meniul arată o bară cât se încarcă pagina următoare.
+- **Fonturi:** câte un fișier per familie (`assets/fonts`), redus la alfabetul latin cu diacritice și preîncărcat prin `next/font/local`.
+- **Animații în CSS.** Motion se încarcă doar unde este folosit (galerie foto, programa educațională și panoul de administrare).
+- **Caruselul** folosește derularea nativă cu scroll-snap, fără Swiper.
+- **Validarea formularului de contact** (Zod) se descarcă abia când vizitatorul începe completarea.

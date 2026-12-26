@@ -16,7 +16,7 @@ export function HeroScene({ image }: { image?: string }) {
   const shown = image ? rings.slice(0, 2) : rings;
   const door = 322 - shown.length * width;
   return (
-    <svg viewBox="0 0 800 560" className="relative z-10 block w-full overflow-visible" role={image ? "img" : undefined}
+    <svg viewBox="0 0 800 560" className="hero-scene relative z-10 block w-full overflow-visible" role={image ? "img" : undefined}
       aria-label={image ? "Viața în grădiniță" : undefined} aria-hidden={image ? undefined : true}>
       <g fill="#c98f14" opacity="0.45">
         <path d={`M${cx - 322} ${floor}H${cx + 322}l58 26H${cx - 262}Z`} />

@@ -2,6 +2,7 @@
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MotionProvider } from "@/animations/motion";
 import type { Photo, Video } from "@/types";
 
 /** Masonry grid with a keyboard and swipe friendly lightbox. */
@@ -18,7 +19,7 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
 
   const current = index === null ? null : photos[index];
   return (
-    <>
+    <MotionProvider>
       <ul className="columns-2 gap-4 lg:columns-3">
         {photos.map((p, i) => (
           <motion.li key={p.id} className="mb-4 break-inside-avoid" initial={{ y: 16 }} whileInView={{ y: 0 }} viewport={{ once: true }}>
@@ -52,7 +53,7 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
           </div>
         )}
       </dialog>
-    </>
+    </MotionProvider>
   );
 }
 

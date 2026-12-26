@@ -1,24 +1,17 @@
 "use client";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Send } from "lucide-react";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
-import { z } from "@/lib/zod";
+import { useForm, type Resolver } from "react-hook-form";
 import { ApiError, request } from "@/services/browser";
+import type { ContactValues as Values } from "./contactSchema";
 
-const schema = z.object({
-  name: z.string().trim().min(1, "Introduceți numele.").max(100),
-  email: z.email("Introduceți o adresă de email validă."),
-  phone: z.string().max(30).optional(),
-  message: z.string().trim().min(10, "Mesajul trebuie să aibă cel puțin 10 caractere.").max(2000),
-  consent: z.boolean().refine(Boolean, "Este necesar acordul pentru prelucrarea datelor."),
-  website: z.string().optional(),
-});
-type Values = z.infer<typeof schema>;
+// The validation library is larger than the rest of the page, so it loads when the visitor starts on the form.
+const load = () => import("./contactSchema");
+const resolver: Resolver<Values> = async (...args) => (await load()).resolver(...args);
 
 export function ContactForm() {
   const { register, handleSubmit, setError, formState: { errors, isSubmitting, isSubmitSuccessful } } =
-    useForm<Values>({ resolver: zodResolver(schema), defaultValues: { consent: false } });
+    useForm<Values>({ resolver, defaultValues: { consent: false } });
 
   const submit = handleSubmit(async (values) => {
     try {
@@ -46,7 +39,7 @@ export function ContactForm() {
   );
 
   return (
-    <form onSubmit={submit} noValidate className="card space-y-3 p-6 sm:p-8">
+    <form onSubmit={submit} onFocus={() => void load()} noValidate className="card space-y-3 p-6 sm:p-8">
       {field("name", "Nume", "text", "name")}
       {field("email", "Email", "email", "email")}
       {field("phone", "Telefon (opțional)", "tel", "tel")}

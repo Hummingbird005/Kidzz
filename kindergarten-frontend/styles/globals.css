@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-display: var(--font-gabarito), var(--font-figtree), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+}
+
 @theme {
   --color-paper: #ffffff;
   --color-ink: #1d2145;
@@ -20,8 +25,6 @@
   --color-lavender-soft: #ecebfc;
   --color-pink: #f8b8c8;
   --color-pink-soft: #fde6ec;
-  --font-display: "Gabarito Variable", "Figtree Variable", system-ui, sans-serif;
-  --font-sans: "Figtree Variable", system-ui, sans-serif;
   --shadow-soft: 0 1px 2px rgb(29 33 69 / 0.08);
   --shadow-lift: 0 16px 40px -16px rgb(29 33 69 / 0.3);
 }
@@ -72,8 +75,6 @@
 .anim-rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .anim-twinkle { animation: twinkle 3.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 
-.swiper-pagination-bullet-active { background: var(--color-brand) !important; }
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
@@ -82,3 +83,17 @@
 /* The toy rainbow is stacked arch by arch when the page opens. */
 @keyframes stack { from { transform: translateY(-46px); } 70% { transform: translateY(5px); } to { transform: none; } }
 .anim-stack { animation: stack 0.65s cubic-bezier(0.3, 0.8, 0.4, 1) both; }
+
+/* Entrances for the day story, the mobile menu and the page-change indicator. Movement only runs on transform. */
+@keyframes from-left { from { transform: translateX(-90px) rotate(-12deg); } 70% { transform: translateX(8px) rotate(2deg); } to { transform: none; } }
+@keyframes from-below { from { transform: translateY(40px) scale(0.92); } 70% { transform: translateY(-5px) scale(1.01); } to { transform: none; } }
+@keyframes fill { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes menu { from { transform: translateY(-10px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+.anim-from-left { animation: from-left 0.6s cubic-bezier(0.3, 0.8, 0.4, 1) both; }
+.anim-from-below { animation: from-below 0.6s cubic-bezier(0.3, 0.8, 0.4, 1) both; }
+.anim-fill { transform-origin: left; animation: fill 4s linear both; }
+.anim-menu { animation: menu 0.18s ease-out both; }
+.anim-pending { transform-origin: left; animation: fill 2.5s 0.15s cubic-bezier(0.1, 0.7, 0.3, 1) both; }
+
+/* Moving parts of a large drawing repaint it on every frame, which phones cannot afford. */
+@media (max-width: 1023px) { .hero-scene .anim-bob { animation: none; } }
