@@ -21,7 +21,11 @@ public static class Commands
         }
         else if (command == "seed")
         {
-            if (args.Contains("--demo")) await seeder.SeedDemoAsync();
+            if (args.Contains("--demo"))
+            {
+                await seeder.SeedDemoAsync();
+                await seeder.SeedFilmAsync(Path.Combine(AppContext.BaseDirectory, "Seed", "film.mp4"));
+            }
             else await seeder.SeedAsync();
         }
         else

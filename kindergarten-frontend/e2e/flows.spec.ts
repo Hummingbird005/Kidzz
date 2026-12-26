@@ -171,7 +171,7 @@ test("a photo becomes public only after approval and consent", async ({ page, br
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("checkbox", { name: `Selectează desen-${stamp}` }).check();
   await page.getByRole("button", { name: "Aprobă" }).click();
-  await expect(page.getByText("Publicabil", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ has: page.getByRole("checkbox", { name: `Selectează desen-${stamp}` }) }).getByText("Publicabil", { exact: true })).toBeVisible();
 
   await visitor.goto(`/galerie/atelier-${stamp}`);
   await visitor.getByRole("button", { name: /Deschide fotografia/ }).click();
@@ -361,4 +361,14 @@ test("an event gets its album, and its photos open as a slideshow", async ({ pag
   await visitor.setViewportSize({ width: 360, height: 760 });
   expect(await visitor.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
+});
+
+test("the home page shows the presentation film", async ({ page, request }) => {
+  await page.goto("/");
+  const film = page.getByLabel("Film de prezentare a grădiniței");
+  await expect(film).toBeVisible();
+  // Range requests are what lets a browser start early and skip ahead.
+  const part = await request.get((await film.getAttribute("src"))!.split("#")[0], { headers: { Range: "bytes=0-1023" } });
+  expect(part.status()).toBe(206);
+  expect(part.headers()["content-type"]).toBe("video/mp4");
 });
