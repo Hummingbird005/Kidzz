@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kindergarten.API/Kindergarten.API.csproj" />
+    <Project Path="src/Kindergarten.Application/Kindergarten.Application.csproj" />
+    <Project Path="src/Kindergarten.Domain/Kindergarten.Domain.csproj" />
+    <Project Path="src/Kindergarten.Infrastructure/Kindergarten.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kindergarten.Tests/Kindergarten.Tests.csproj" />
+  </Folder>
+</Solution>
