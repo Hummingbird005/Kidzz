@@ -48,6 +48,9 @@ public class Gallery : PublishableEntity, ISluggable
     public GalleryVisibility Visibility { get; set; }
     public int? GroupId { get; set; }
     public Group? Group { get; set; }
+    /// <summary>The event the photos were taken at, if any.</summary>
+    public int? EventId { get; set; }
+    public Event? Event { get; set; }
     public int? CoverImageId { get; set; }
     public MediaAsset? CoverImage { get; set; }
     public ICollection<GalleryImage> Images { get; set; } = [];
@@ -158,6 +161,7 @@ public class Event : PublishableEntity, ISluggable
     public Group? Group { get; set; }
     public int? ImageId { get; set; }
     public MediaAsset? Image { get; set; }
+    public ICollection<Gallery> Galleries { get; set; } = [];
 }
 
 public class Document : PublishableEntity

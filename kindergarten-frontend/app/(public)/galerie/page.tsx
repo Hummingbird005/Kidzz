@@ -1,6 +1,6 @@
 import { Choices, EmptyState, Pagination, PageHero, Section, withoutGrupa } from "@/components/ui/Section";
 import { VisitCta } from "@/features/public/VisitCta";
-import { GalleryCard } from "@/features/public/cards";
+import { EventAlbum } from "@/features/public/cards";
 import { api } from "@/services/server";
 import type { GalleryCard as Gallery, GroupCard, Paged } from "@/types";
 
@@ -14,7 +14,7 @@ export default async function Galleries({ searchParams }: { searchParams: Promis
     const query = new URLSearchParams(Object.entries(next).filter((e): e is [string, string] => !!e[1]));
     return `/galerie${query.size ? `?${query}` : ""}`;
   };
-  const query = new URLSearchParams({ pageSize: "12", page: String(Number(filter.pagina) || 1) });
+  const query = new URLSearchParams({ pageSize: "6", page: String(Number(filter.pagina) || 1) });
   if (filter.grupa) query.set("group", filter.grupa);
   if (filter.categorie) query.set("category", filter.categorie);
   const [data, groups, categories] = await Promise.all([
@@ -29,14 +29,14 @@ export default async function Galleries({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHero title="Galerie foto-video" text="Fotografiile sunt publicate numai cu acordul părinților." mascot="Butterfly" tone="bg-pink" />
+      <PageHero title="Galerie foto-video" text="Câte un album pentru fiecare eveniment. Fotografiile sunt publicate numai cu acordul părinților." mascot="Butterfly" tone="bg-pink" />
       <Section>
         {chips("Grupa", "grupa", groups.map((g) => [g.slug, withoutGrupa(g.name)]))}
         {chips("Categorie", "categorie", categories.map((c) => [c, c]))}
         <div className="mt-8">
           {data.items.length === 0
             ? <EmptyState title="Nu există încă galerii" text="Reveniți curând pentru fotografii noi." mascot="Butterfly" />
-            : <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{data.items.map((g) => <li key={g.id}><GalleryCard gallery={g} /></li>)}</ul>}
+            : <ul className="space-y-16 sm:space-y-20">{data.items.map((g, i) => <li key={g.id}><EventAlbum gallery={g} eager={i === 0} /></li>)}</ul>}
         </div>
         <Pagination page={data.page} totalPages={data.totalPages} href={(p) => link({ ...filter, pagina: String(p) })} />
       </Section>

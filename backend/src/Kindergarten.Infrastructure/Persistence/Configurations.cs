@@ -62,6 +62,8 @@ internal sealed class GalleryConfig : IEntityTypeConfiguration<Gallery>
         b.Long(x => x.Description);
         b.HasIndex(x => x.Category);
         b.HasOne(x => x.Group).WithMany(g => g.Galleries).HasForeignKey(x => x.GroupId).OnDelete(DeleteBehavior.SetNull);
+        // SQL Server allows one cascading path from Groups to Galleries, so EventService clears this link itself.
+        b.HasOne(x => x.Event).WithMany(e => e.Galleries).HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.ClientSetNull);
         b.OptionalImage(x => x.CoverImage, x => x.CoverImageId);
     }
 }

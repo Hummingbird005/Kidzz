@@ -73,13 +73,14 @@ export function Galleries() {
         text="O fotografie apare public doar dacă galeria este publică și publicată, iar fotografia este aprobată și are consimțământ."
         columns={[
           { label: "Titlu", sort: "title", render: (r) => <Link className="font-semibold text-brand hover:underline" href={`/admin/galerii/${r.id}`}>{r.title}</Link> },
-          groupColumn, { label: "Conținut", render: (r) => `${r.imageCount} foto · ${r.videoCount} video` },
+          { label: "Eveniment", render: (r) => r.eventTitle ?? "—" }, groupColumn, { label: "Conținut", render: (r) => `${r.imageCount} foto · ${r.videoCount} video` },
           { label: "Acces", render: (r) => <Badge value={r.visibility} /> }, status,
         ]}
-        rowActions={(r) => <Link className="btn-secondary btn-sm" href={`/admin/galerii/${r.id}`}><Images className="size-4" aria-hidden />Fișiere</Link>}
+        linked rowActions={(r) => <Link className="btn-secondary btn-sm" href={`/admin/galerii/${r.id}`}><Images className="size-4" aria-hidden />Fișiere</Link>}
         fields={[
           { name: "title", label: "Titlu", required: true, max: 150 },
           { name: "slug", label: "Adresa paginii", max: 150, hint: "Se generează automat din titlu dacă rămâne goală.", advanced: true },
+          { name: "eventId", label: "Eveniment", type: "select", numeric: true, options: options(l.events), hint: "Albumul apare la data evenimentului și pe pagina lui." },
           { name: "groupId", label: "Grupa", type: "select", numeric: true, options: options(l.groups) },
           { name: "category", label: "Categorie", max: 80, hint: "Ex.: Serbări, Ateliere, Excursii" },
           { name: "visibility", label: "Cine poate vedea", type: "select", default: "Public",
@@ -124,7 +125,7 @@ export function Schedules() {
           { label: "Nume", render: (r) => <Link className="font-semibold text-brand hover:underline" href={`/admin/orar/${r.id}`}>{r.name}</Link> },
           { label: "Grupa", render: (r) => r.groupName ?? "General" }, { label: "Activități", render: (r) => r.activityCount }, status,
         ]}
-        rowActions={(r) => <Link className="btn-secondary btn-sm" href={`/admin/orar/${r.id}`}><CalendarClock className="size-4" aria-hidden />Activități</Link>}
+        linked rowActions={(r) => <Link className="btn-secondary btn-sm" href={`/admin/orar/${r.id}`}><CalendarClock className="size-4" aria-hidden />Activități</Link>}
         fields={[
           { name: "name", label: "Nume", required: true, max: 100 },
           { name: "groupId", label: "Grupa (gol = general)", type: "select", numeric: true, options: options(l.groups) },
@@ -168,7 +169,7 @@ export function Curriculum() {
             { label: "Perioada", sort: "periodstart", render: (r) => (r.periodStart ? `${formatDate(r.periodStart)}${r.periodEnd ? ` – ${formatDate(r.periodEnd)}` : ""}` : "—") },
             { label: "Activități", render: (r) => r.activityCount }, status,
           ]}
-          rowActions={(r) => <Link className="btn-secondary btn-sm" href={`/admin/programa/${r.id}`}><ListChecks className="size-4" aria-hidden />Activități</Link>}
+          linked rowActions={(r) => <Link className="btn-secondary btn-sm" href={`/admin/programa/${r.id}`}><ListChecks className="size-4" aria-hidden />Activități</Link>}
           fields={[
             { name: "title", label: "Titlu", required: true, max: 150 },
             { name: "slug", label: "Adresa paginii", max: 150, hint: "Se generează automat din titlu dacă rămâne goală.", advanced: true },
@@ -213,9 +214,11 @@ export function ProgramActivities({ id }: { id: number }) {
 }
 
 export function Events() {
+  const can = useCan();
   return (
     <WithLookups>{(l) => (
       <ResourcePage title="Activități și evenimente" endpoint="events" singular="eveniment" statusFilter
+        rowActions={can("galleries") ? (r) => <Link className="btn-secondary btn-sm" href={`/admin/galerii?${new URLSearchParams({ nou: "", eventId: String(r.id), title: r.title })}`}><Images className="size-4" aria-hidden />Album nou</Link> : undefined}
         columns={[
           { label: "Titlu", sort: "title", render: (r) => <strong className="font-semibold">{r.title}</strong> },
           { label: "Data", sort: "startsat", render: (r) => formatStamp(r.startsAt) },

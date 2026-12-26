@@ -63,6 +63,7 @@ apoi `dotnet Kindergarten.API.dll create-superadmin`. Ștergeți variabilele dup
 2. **Fotografii și video → Consimțăminte**: înregistrați acordurile părinților.
 3. Încărcați fișiere, legați consimțămintele, apoi aprobați.
 4. Creați grupe, personal, galerii; setați starea „Publicat”.
+5. După un eveniment: **Evenimente → Album nou**, apoi adăugați fotografiile. Albumul apare în galerie la data evenimentului.
 
 `seed --demo` adaugă grupe, orar, anunțuri, evenimente și un program exemplu (fără persoane și fără fotografii).
 Editați-le sau ștergeți-le înainte de lansare.

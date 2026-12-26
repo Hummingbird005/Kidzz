@@ -57,6 +57,12 @@ public sealed class EventService(IAppDbContext db, ICurrentUser user, IClock clo
         e.GroupId = i.GroupId;
         e.ImageId = await ImageIdAsync(i.ImageId, ct);
     }
+
+    /// <summary>The albums stay when their event is deleted.</summary>
+    protected override async Task BeforeDeleteAsync(Event e, CancellationToken ct)
+    {
+        foreach (var gallery in await Db.Galleries.Where(g => g.EventId == e.Id).ToListAsync(ct)) gallery.EventId = null;
+    }
 }
 
 public sealed record DocumentInput(string Title, string Description, int FileId, ContentStatus Status, DateTime? PublishedAt) : IPublishableInput;

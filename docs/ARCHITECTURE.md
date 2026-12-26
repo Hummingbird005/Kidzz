@@ -96,6 +96,7 @@ Regula se verifică la fiecare cerere `/api/v1/media/{id}`, deci retragerea cons
 
 - **Fără `loading.tsx` pe paginile publice:** conținutul vine în primul HTML. În locul scheletului, meniul arată o bară cât se încarcă pagina următoare.
 - **Fonturi:** câte un fișier per familie (`assets/fonts`), redus la alfabetul latin cu diacritice și preîncărcat prin `next/font/local`.
-- **Animații în CSS.** Motion se încarcă doar unde este folosit (galerie foto).
+- **Animații în CSS**, fără bibliotecă. Slideshow-ul folosește derularea nativă cu scroll-snap și se descarcă la prima deschidere.
+- **Albume pe evenimente.** O galerie poate aparține unui eveniment (`Gallery.EventId`). La ștergerea evenimentului albumul rămâne, iar un eveniment ciornă nu apare public prin album.
 - **Caruselul** folosește derularea nativă cu scroll-snap, fără Swiper.
 - **Validarea formularului de contact** (Zod) se descarcă abia când vizitatorul începe completarea.

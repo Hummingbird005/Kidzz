@@ -295,3 +295,70 @@ test("the admin panel guards unsaved work and deletions, and fits a phone", asyn
   await dialog(page).getByRole("button", { name: "Șterge", exact: true }).click();
   await expect(remove).toHaveCount(0);
 });
+
+test("an event gets its album, and its photos open as a slideshow", async ({ page, browser }) => {
+  await signIn(page);
+  await page.goto("/admin/evenimente?nou");
+  await dialog(page).getByLabel("Titlu").fill(`Carnaval ${stamp}`);
+  await dialog(page).getByLabel("Începe").fill("2026-02-20T10:00");
+  await dialog(page).getByLabel("Stare").selectOption("Published");
+  await dialog(page).getByRole("button", { name: "Salvează" }).click();
+  await page.getByRole("row", { name: new RegExp(`Carnaval ${stamp}`) }).getByRole("link", { name: "Album nou" }).click();
+  await expect(dialog(page).getByLabel("Titlu").first()).toHaveValue(`Carnaval ${stamp}`);
+  await expect(dialog(page).getByLabel("Eveniment").locator("option:checked")).toHaveText(`Carnaval ${stamp}`);
+  await dialog(page).getByLabel("Stare").selectOption("Published");
+  await dialog(page).getByRole("button", { name: "Salvează" }).click();
+  await page.getByRole("link", { name: `Carnaval ${stamp}`, exact: true }).click();
+
+  const files = await page.evaluate(() => Array.from({ length: 7 }, (_, i) => {
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = i % 3 === 1 ? [600, 900] : [1200, 800];
+    const g = canvas.getContext("2d")!;
+    g.fillStyle = `hsl(${i * 50} 70% 75%)`; g.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }));
+  await page.getByRole("button", { name: "Adaugă fotografii" }).click();
+  await dialog(page).getByLabel(/pot surprinde copii/).uncheck();
+  await dialog(page).locator('input[type="file"]').setInputFiles(files.map((f, i) => ({ name: `decor-${i}.png`, mimeType: "image/png", buffer: Buffer.from(f, "base64") })));
+  await dialog(page).getByRole("button", { name: "Adaugă (7)" }).click();
+  await page.getByRole("button", { name: "Aprobă toate fotografiile din galerie" }).click();
+  await expect(page.getByText("Publicabilă", { exact: true })).toHaveCount(7);
+
+  const visitor = await (await browser.newContext()).newPage();
+  const errors = watchErrors(visitor);
+  await visitor.goto("/evenimente");
+  await visitor.getByRole("link", { name: `Vezi 7 fotografii din albumul Carnaval ${stamp}` }).click();
+  await expect(visitor.getByRole("button", { name: /Deschide fotografia/ })).toHaveCount(7);
+
+  // The mosaic shows five photos, the slideshow all seven.
+  await visitor.goto("/galerie");
+  const album = visitor.getByRole("article").filter({ hasText: `Carnaval ${stamp}` });
+  await expect(album.getByRole("button", { name: /Deschide fotografia/ })).toHaveCount(5);
+  const opener = album.getByRole("button", { name: /Deschide fotografia 2/ });
+  await opener.click();
+  const show = visitor.getByRole("dialog");
+  await expect(show.getByText("2 din 7")).toBeVisible();
+  await expectAccessible(visitor);
+  await visitor.keyboard.press("ArrowRight");
+  await expect(show.getByText("3 din 7")).toBeVisible();
+  await visitor.keyboard.press("End");
+  await show.getByRole("button", { name: "Fotografia următoare" }).click();
+  await expect(show.getByText("1 din 7")).toBeVisible();
+  await show.getByRole("button", { name: "Fotografia 5" }).click();
+  await expect(show.getByText("5 din 7")).toBeVisible();
+  await expect.poll(() => show.locator("ul").first().evaluate((ul) => ul.scrollLeft / ul.clientWidth)).toBe(4);
+  await show.getByRole("button", { name: "Redă automat" }).click();
+  await expect(show.getByText("6 din 7")).toBeVisible();
+  // The controls step aside while it plays and return when the mouse moves.
+  const pause = show.getByRole("button", { name: "Pauză" });
+  await expect(pause.locator("..")).toHaveCSS("opacity", "0");
+  await visitor.mouse.move(300, 300);
+  await expect(pause.locator("..")).toHaveCSS("opacity", "1");
+  await pause.click();
+  await visitor.keyboard.press("Escape");
+  await expect(show).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await visitor.setViewportSize({ width: 360, height: 760 });
+  expect(await visitor.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});

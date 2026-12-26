@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Mascot, mascotTheme } from "@/components/illustrations/Mascot";
 import { ages, cx, dayOf, formatDate, formatDateTime, monthOf, plural } from "@/lib/format";
+import { AlbumMosaic } from "./Album";
 import type { AnnouncementCard as Announcement, EventItem, GalleryCard as Gallery, GroupCard as Group, Image as Img } from "@/types";
 
 /** API media is authorised per request and already resized, so it deliberately bypasses the image optimiser cache. */
@@ -45,7 +46,7 @@ export function GalleryCard({ gallery }: { gallery: Gallery }) {
         </div>
         <div className="p-5">
           <h3 className="text-xl"><Link href={`/galerie/${gallery.slug}`} className="after:absolute after:inset-0">{gallery.title}</Link></h3>
-          <p className="mt-1 text-sm text-muted">{[gallery.groupName, gallery.category, gallery.publishedAt && formatDate(gallery.publishedAt)].filter(Boolean).join(", ")}</p>
+          <p className="mt-1 text-sm text-muted">{[gallery.groupName, gallery.category, (gallery.event?.startsAt ?? gallery.publishedAt) && formatDate((gallery.event?.startsAt ?? gallery.publishedAt)!)].filter(Boolean).join(", ")}</p>
           <p className="mt-3 flex gap-4 text-sm font-semibold">
             <span className="flex items-center gap-1.5"><Images className="size-4" aria-hidden />{plural(gallery.imageCount, "fotografie", "fotografii")}</span>
             {gallery.videoCount > 0 && <span className="flex items-center gap-1.5"><Video className="size-4" aria-hidden />{plural(gallery.videoCount, "video", "video")}</span>}
@@ -77,13 +78,47 @@ export function AnnouncementList({ items }: { items: Announcement[] }) {
   );
 }
 
+function DateTile({ date }: { date: string }) {
+  return (
+    <div className="grid h-20 w-20 shrink-0 place-content-center rounded-[1.25rem] bg-butter text-center">
+      <span className="font-display text-4xl font-bold leading-none">{dayOf(date)}</span>
+      <span className="font-semibold leading-tight">{monthOf(date)}</span>
+    </div>
+  );
+}
+
+/** The line under an album's title, and in the slideshow: when, where, who. */
+export const albumFacts = (g: Gallery) => {
+  const date = g.event?.startsAt ?? g.publishedAt;
+  return [date && formatDate(date), g.event?.location, g.groupName].filter(Boolean).join(", ");
+};
+
+/** One event and its photos. */
+export function EventAlbum({ gallery: g, eager }: { gallery: Gallery; eager?: boolean }) {
+  const date = g.event?.startsAt ?? g.publishedAt;
+  const inside = [g.imageCount > 5 && `Toate cele ${plural(g.imageCount, "fotografie", "fotografii")}`, g.videoCount > 0 && plural(g.videoCount, "videoclip", "videoclipuri")].filter(Boolean);
+  const link = inside.length > 0 && <Link href={`/galerie/${g.slug}`} className="py-2 text-lg font-semibold underline decoration-2 underline-offset-4 hover:decoration-4">{inside.join(" și ")}</Link>;
+  return (
+    <article className="border-t-2 border-ink pt-6">
+      <div className="mb-6 flex gap-5 sm:gap-6">
+        {date && <DateTile date={date} />}
+        <div className="min-w-0 flex-1">
+          <h2 className="text-3xl leading-tight sm:text-4xl"><Link href={`/galerie/${g.slug}`} className="hover:underline">{g.title}</Link></h2>
+          <p className="mt-1.5 text-lg text-muted">{albumFacts(g)}</p>
+          {g.description && <p className="mt-2 max-w-2xl whitespace-pre-line text-lg">{g.description}</p>}
+        </div>
+      </div>
+      {g.preview.length > 0
+        ? <AlbumMosaic slug={g.slug} title={g.title} text={albumFacts(g)} preview={g.preview} count={g.imageCount} eager={eager}>{link}</AlbumMosaic>
+        : link || <p className="text-lg text-muted">Fotografiile apar aici în curând.</p>}
+    </article>
+  );
+}
+
 export function EventCard({ event }: { event: EventItem }) {
   return (
     <article className="flex gap-5 border-b border-ink/15 py-6 sm:gap-8">
-      <div className="grid h-20 w-20 shrink-0 place-content-center rounded-[1.25rem] bg-butter text-center">
-        <span className="font-display text-4xl font-bold leading-none">{dayOf(event.startsAt)}</span>
-        <span className="font-semibold leading-tight">{monthOf(event.startsAt)}</span>
-      </div>
+      <DateTile date={event.startsAt} />
       <div className="min-w-0 flex-1">
         <h3 className="text-2xl leading-tight">{event.title}</h3>
         <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-muted">
@@ -93,6 +128,11 @@ export function EventCard({ event }: { event: EventItem }) {
         </p>
         <p className="mt-2 max-w-2xl whitespace-pre-line">{event.description}</p>
         {event.image && <Photo image={event.image} className="mt-4 max-h-72 w-full rounded-xl" />}
+        {event.albums.map((a) => (
+          <p key={a.slug} className="mt-3"><Link href={`/galerie/${a.slug}`} className="inline-flex items-center gap-2 py-1 font-semibold text-brand underline underline-offset-4">
+            <Images className="size-5" aria-hidden />{a.imageCount > 0 ? `Vezi ${plural(a.imageCount, "fotografie", "fotografii")}` : `Vezi ${plural(a.videoCount, "videoclip", "videoclipuri")}`}<span className="sr-only"> din albumul {a.title}</span>
+          </Link></p>
+        ))}
       </div>
     </article>
   );

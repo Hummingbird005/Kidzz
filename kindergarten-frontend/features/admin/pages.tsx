@@ -233,7 +233,7 @@ export function GalleryMediaPage({ id }: { id: number }) {
   };
   const setCover = (mediaId: number) => act(() => request("PUT", base, {
     title: g.title, slug: g.slug, description: g.description, category: g.category, visibility: g.visibility,
-    groupId: g.groupId, coverImageId: mediaId, status: g.status, publishedAt: g.publishedAt,
+    groupId: g.groupId, eventId: g.eventId, coverImageId: mediaId, status: g.status, publishedAt: g.publishedAt,
   }), "Coperta a fost schimbată.");
   const addVideo = async (body: { title: string; externalUrl?: string; mediaId?: number }) => {
     if (await act(() => request("POST", `${base}/videos`, body), "Videoclip adăugat.")) setVideo({ title: "", url: "" });

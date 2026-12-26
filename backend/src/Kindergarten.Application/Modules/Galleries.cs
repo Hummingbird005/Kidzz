@@ -13,11 +13,11 @@ namespace Kindergarten.Application.Modules;
 
 public sealed record GalleryInput(
     string Title, string? Slug, string Description, string Category, GalleryVisibility Visibility,
-    int? GroupId, int? CoverImageId, ContentStatus Status, DateTime? PublishedAt) : IPublishableInput;
+    int? GroupId, int? EventId, int? CoverImageId, ContentStatus Status, DateTime? PublishedAt) : IPublishableInput;
 
 public sealed record GalleryAdminDto(
     int Id, string Title, string Slug, string Description, string Category, GalleryVisibility Visibility,
-    int? GroupId, string? GroupName, int? CoverImageId, ContentStatus Status, DateTime? PublishedAt,
+    int? GroupId, string? GroupName, int? EventId, string? EventTitle, int? CoverImageId, ContentStatus Status, DateTime? PublishedAt,
     int ImageCount, int VideoCount, ImageDto? CoverImage);
 
 public sealed record GalleryItemDto(int Id, int MediaId, string Caption, int SortOrder, ImageDto Image, bool Cleared);
@@ -43,7 +43,7 @@ public sealed class GalleryService(IAppDbContext db, ICurrentUser user, IClock c
 {
     protected override IQueryable<Gallery> Query()
     {
-        var q = Db.Galleries.Include(g => g.Group).Include(g => g.CoverImage).Include(g => g.Images).Include(g => g.Videos).AsQueryable();
+        var q = Db.Galleries.Include(g => g.Group).Include(g => g.Event).Include(g => g.CoverImage).Include(g => g.Images).Include(g => g.Videos).AsQueryable();
         return CurrentUser.Has(Permissions.Approve) ? q : q.Where(g => g.Visibility != GalleryVisibility.Restricted);
     }
 
@@ -58,7 +58,7 @@ public sealed class GalleryService(IAppDbContext db, ICurrentUser user, IClock c
         new() { ["title"] = g => g.Title, ["publishedat"] = g => g.PublishedAt };
 
     protected override GalleryAdminDto Map(Gallery g) => new(
-        g.Id, g.Title, g.Slug, g.Description, g.Category, g.Visibility, g.GroupId, g.Group?.Name, g.CoverImageId,
+        g.Id, g.Title, g.Slug, g.Description, g.Category, g.Visibility, g.GroupId, g.Group?.Name, g.EventId, g.Event?.Title, g.CoverImageId,
         g.Status, g.PublishedAt, g.Images.Count, g.Videos.Count, ImageDto.From(g.CoverImage));
 
     protected override async Task ApplyAsync(GalleryInput i, Gallery g, CancellationToken ct)
@@ -69,6 +69,8 @@ public sealed class GalleryService(IAppDbContext db, ICurrentUser user, IClock c
         (g.Description, g.Category, g.Visibility) = (i.Description, i.Category.Trim(), i.Visibility);
         if (i.GroupId is not null && !await Db.Groups.AnyAsync(x => x.Id == i.GroupId, ct)) throw new ConflictException("Grupa selectată nu există.");
         g.GroupId = i.GroupId;
+        if (i.EventId is not null && !await Db.Events.AnyAsync(x => x.Id == i.EventId, ct)) throw new ConflictException("Evenimentul selectat nu există.");
+        g.EventId = i.EventId;
         g.CoverImageId = await ImageIdAsync(i.CoverImageId, ct);
     }
 

@@ -4,7 +4,8 @@ import { Heading, PageHero, Section } from "@/components/ui/Section";
 import { VisitCta } from "@/features/public/VisitCta";
 import { EventCard, GalleryCard, Photo } from "@/features/public/cards";
 import { Curriculum } from "@/features/public/Curriculum";
-import { PhotoGrid, VideoList } from "@/features/public/Media";
+import { PhotoGrid } from "@/features/public/Album";
+import { VideoList } from "@/features/public/Media";
 import { Timeline } from "@/features/public/Timeline";
 import { ages, cx } from "@/lib/format";
 import { api } from "@/services/server";
@@ -62,7 +63,7 @@ export default async function GroupPage(props: Props) {
       {g.programs.length > 0 && (
         <Section><Heading title="Activități educaționale" /><Curriculum categories={g.categories} programs={g.programs} /></Section>
       )}
-      {g.photos.length > 0 && <Section className="bg-sky-soft"><Heading title="Galerie foto" /><PhotoGrid photos={g.photos} /></Section>}
+      {g.photos.length > 0 && <Section className="bg-sky-soft"><Heading title="Galerie foto" /><PhotoGrid title={g.card.name} photos={g.photos} /></Section>}
       {g.videos.length > 0 && <Section><Heading title="Galerie video" /><VideoList videos={g.videos} /></Section>}
       {g.galleries.length > 0 && (
         <Section className="!pt-0"><Heading title="Albumele grupei" /><ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{g.galleries.map((x) => <li key={x.id}><GalleryCard gallery={x} /></li>)}</ul></Section>

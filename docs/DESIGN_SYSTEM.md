@@ -22,6 +22,12 @@ Idee: **jucării din lemn vopsit**. Câmpuri mari de culoare, forme simple, text
 - Filmul se alege din CMS, la Setări → Pagina principală, și respectă aceleași reguli de aprobare și consimțământ ca fotografiile.
 - Cu „mișcare redusă” activată, animațiile se opresc, iar povestea pornește doar la cerere.
 
+## Galeria
+
+- Un album pentru fiecare eveniment, în ordinea datei: data pe bloc galben, titlul, apoi un mozaic cu prima fotografie mare. Pagina albumului arată toate fotografiile în rânduri egale.
+- Prezentarea (`Slideshow`) este singurul loc întunecat: fotografia contează, restul se retrage. Săgeți, miniaturi, glisare, Home/End, Spațiu, Escape și ecran complet.
+- Redarea automată pornește doar la cererea vizitatorului și are mereu buton de pauză.
+
 ## Panoul de administrare
 
 - Aceleași culori și fonturi, controale mai dense: stilurile sunt sub clasa `.admin` din `globals.css`. Meniul este grupat și arată ce așteaptă un răspuns.
