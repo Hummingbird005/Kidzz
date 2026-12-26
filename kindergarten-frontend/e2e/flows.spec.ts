@@ -103,7 +103,7 @@ test("group and announcement are created in the CMS and appear on the site", asy
   await dialog(page).getByLabel("Personaj").selectOption("Bunny");
   await dialog(page).getByLabel("Stare").selectOption("Published");
   await dialog(page).getByRole("button", { name: "Salvează" }).click();
-  await expect(page.getByRole("cell", { name: `Grupa Steluțelor ${stamp}` })).toBeVisible();
+  await expect(page.getByRole("cell", { name: `Grupa Steluțelor ${stamp}`, exact: true })).toBeVisible();
 
   await page.goto("/admin/anunturi");
   await page.getByRole("button", { name: "Adaugă anunț" }).click();
@@ -158,7 +158,7 @@ test("a photo becomes public only after approval and consent", async ({ page, br
   await dialog(page).getByLabel("Acoperire").selectOption("PublicWebsite");
   await dialog(page).getByLabel("Acordat la").fill("2025-01-01");
   await dialog(page).getByRole("button", { name: "Salvează" }).click();
-  await expect(page.getByRole("cell", { name: `C-${stamp}` })).toBeVisible();
+  await expect(page.getByRole("cell", { name: `C-${stamp}`, exact: true })).toBeVisible();
 
   await page.getByRole("tab", { name: "Fotografii și videoclipuri" }).click();
   await page.getByRole("button", { name: `Detalii desen-${stamp}` }).click();
@@ -260,4 +260,34 @@ test("the animated day can be paused and stepped through", async ({ page }) => {
   await page.waitForTimeout(4500); // longer than one scene: it must stay where it was left
   await expect(step).toHaveAttribute("aria-current", "step");
   await expect(page.getByRole("button", { name: "Pornește povestea" })).toBeVisible();
+});
+
+test("the admin panel guards unsaved work and deletions, and fits a phone", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/admin/evenimente?nou");
+  await dialog(page).getByLabel("Titlu").fill(`Excursie ${stamp}`);
+  await dialog(page).getByRole("button", { name: "Renunță" }).click();
+  await expect(page.getByRole("dialog", { name: "Renunțați la modificări?" })).toBeVisible();
+  await dialog(page).getByRole("button", { name: "Renunță", exact: true }).click();
+  await dialog(page).getByLabel("Începe").fill("2030-05-10T09:00");
+  await expectAccessible(page);
+  await dialog(page).getByRole("button", { name: "Salvează" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.setViewportSize({ width: 360, height: 760 });
+  for (const path of ["/admin", "/admin/evenimente", "/admin/media", "/admin/setari", "/admin/utilizatori", "/admin/audit"]) {
+    await page.goto(path);
+    await expect(page.locator("main h1"), path).toBeVisible();
+    await expect(page.locator(".skeleton"), path).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+  }
+
+  await page.goto("/admin/evenimente");
+  const remove = page.getByRole("button", { name: `Șterge Excursie ${stamp}` });
+  await remove.click();
+  await dialog(page).getByRole("button", { name: "Renunță" }).click();
+  await expect(remove).toBeVisible();
+  await remove.click();
+  await dialog(page).getByRole("button", { name: "Șterge", exact: true }).click();
+  await expect(remove).toHaveCount(0);
 });

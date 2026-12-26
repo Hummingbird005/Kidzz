@@ -14,6 +14,8 @@ export interface Field {
   /** select only: the value is a number, and "" means none */
   numeric?: boolean;
   default?: unknown;
+  /** shown under "Setări avansate" */
+  advanced?: boolean;
 }
 
 export const statusFields: Field[] = [

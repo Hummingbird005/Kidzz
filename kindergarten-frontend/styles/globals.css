@@ -97,3 +97,33 @@
 
 /* Moving parts of a large drawing repaint it on every frame, which phones cannot afford. */
 @media (max-width: 1023px) { .hero-scene .anim-bob { animation: none; } }
+
+/* Administration: same colours and typefaces, tighter controls. */
+@layer components {
+  .admin { @apply bg-[#f4f5f9] text-[15px]; }
+  .admin .card { @apply rounded-xl; }
+  .admin .btn-primary, .admin .btn-secondary, .admin .btn-danger { @apply min-h-10 rounded-lg px-4 py-2 text-sm; }
+  .admin .btn-secondary { @apply border border-ink/20 bg-white hover:border-ink/40 hover:bg-white hover:text-ink; }
+  .admin .btn-secondary.btn-danger-text { @apply text-rose-700 hover:border-rose-700 hover:text-rose-700; }
+  .admin .btn-sm { @apply min-h-9 px-3 py-1.5; }
+  .admin .btn-icon { @apply grid size-9 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-ink/8 hover:text-ink disabled:pointer-events-none disabled:opacity-30; }
+  .admin .input { @apply rounded-lg px-3 py-2 text-[15px]; }
+  .admin .label { @apply mb-1 font-semibold; }
+
+  .data-table { @apply w-full text-left text-sm; }
+  .data-table th { @apply whitespace-nowrap border-b border-ink/12 px-4 py-3 font-semibold text-muted; }
+  .data-table td { @apply px-4 py-3 align-middle; }
+  .data-table tbody tr { @apply border-b border-ink/8 last:border-0 hover:bg-[#fafbfd]; }
+  /* On phones every row becomes a block, so nothing hides off the side of the screen. */
+  @media (max-width: 767px) {
+    .data-table thead { @apply sr-only; }
+    .data-table, .data-table tbody { display: block; }
+    .data-table tr { display: block; padding: 0.75rem 0; }
+    .data-table td { display: flex; gap: 1rem; padding: 0.25rem 1rem; overflow-wrap: anywhere; }
+    .data-table td[data-label]:not([data-label=""])::before { content: attr(data-label); flex: 0 0 6.5rem; color: var(--color-muted); }
+    .data-table td:first-child { font-size: 1.0625rem; }
+    .data-table td:first-child::before { display: none; }
+  }
+}
+@keyframes drawer { from { transform: translateX(48px); } to { transform: none; } }
+.anim-drawer { animation: drawer 0.2s ease-out both; }

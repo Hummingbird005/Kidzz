@@ -17,3 +17,10 @@ Idee: **jucării din lemn vopsit**. Câmpuri mari de culoare, forme simple, text
   povestea „O zi la grădiniță” din orarul publicat, filmul, beneficiile, galeriile și noutățile.
 - Filmul se alege din CMS, la Setări → Pagina principală, și respectă aceleași reguli de aprobare și consimțământ ca fotografiile.
 - Cu „mișcare redusă” activată, animațiile se opresc, iar povestea pornește doar la cerere.
+
+## Panoul de administrare
+
+- Aceleași culori și fonturi, controale mai dense: stilurile sunt sub clasa `.admin` din `globals.css`. Meniul este grupat și arată ce așteaptă un răspuns.
+- Formularele se deschid într-un panou lateral, cu „Salvează” mereu vizibil. Câmpurile rar folosite stau la „Setări avansate” (`advanced: true`).
+- Ștergerile și renunțarea la modificări cer confirmare prin `useConfirm`, nu prin ferestrele browserului.
+- Tabelele (`.data-table`) devin blocuri pe telefon; fiecare celulă are `data-label`.

@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div popover="manual" ref={(el) => { if (!el) return; if (el.matches(":popover-open")) el.hidePopover(); if (toasts.length) el.showPopover(); }}
         className="fixed inset-auto bottom-4 right-4 m-0 w-80 max-w-[90vw] space-y-2 bg-transparent p-0" aria-live="polite">
         {toasts.map((t) => (
-          <p key={t.id} role={t.error ? "alert" : "status"} className={`anim-rise rounded-2xl px-4 py-3 font-bold shadow-lift ${t.error ? "bg-rose-100 text-rose-900" : "bg-mint text-ink"}`}>{t.text}</p>
+          <p key={t.id} role={t.error ? "alert" : "status"} className={`anim-rise rounded-lg px-4 py-3 text-[15px] font-medium text-white shadow-lift ${t.error ? "bg-rose-700" : "bg-ink"}`}>{t.text}</p>
         ))}
       </div>
     </ToastContext.Provider>

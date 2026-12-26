@@ -1,20 +1,22 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
-import { useDeferredValue, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, ChevronsUpDown, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
+import { plural } from "@/lib/format";
 import { request } from "@/services/browser";
 import type { Paged } from "@/types";
 import { useAction, useCan } from "./context";
 import type { Field } from "./fields";
 import { ResourceForm } from "./ResourceForm";
 import type { Row } from "./types";
-import { ErrorNote, Loading, Modal, PageTitle, Pager } from "./ui";
+import { Empty, ErrorNote, Loading, Modal, PageTitle, Pager, useConfirm } from "./ui";
 
 export interface Column { label: string; render: (row: Row) => ReactNode; sort?: string }
 
 export interface ResourceProps {
   title: string;
   text?: string;
+  back?: { href: string; label: string };
   endpoint: string;
   singular: string;
   columns: Column[];
@@ -29,10 +31,14 @@ export interface ResourceProps {
   onReorder?: (ids: number[]) => Promise<unknown>;
 }
 
+const nameOf = (row: Row): string => row.title ?? row.name ?? row.fullName ?? row.childReference ?? "elementul";
+
 /** Searchable, paged table with create, edit and delete for one API resource. */
 export function ResourcePage(p: ResourceProps) {
   const can = useCan();
   const act = useAction();
+  const confirm = useConfirm();
+  const dirty = useRef(false);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -42,8 +48,14 @@ export function ResourcePage(p: ResourceProps) {
   const query = new URLSearchParams({ page: String(page), pageSize: p.onReorder ? "100" : "15", search: term, status, sort, ...p.params }).toString();
   const { data, error } = useQuery({ queryKey: [p.endpoint, query], queryFn: () => request<Paged<Row>>("GET", `admin/${p.endpoint}?${query}`) });
 
-  const remove = (row: Row) => {
-    if (window.confirm("Ștergeți definitiv acest element?")) void act(() => request("DELETE", `admin/${p.endpoint}/${row.id}`), "Elementul a fost șters.");
+  // "?nou" in the address opens an empty form, for the shortcuts on the dashboard.
+  useEffect(() => { if (new URLSearchParams(window.location.search).has("nou")) setEditing({}); }, []);
+
+  const close = async () => {
+    if (!dirty.current || (await confirm({ title: "Renunțați la modificări?", text: "Ce ați completat și nu ați salvat se va pierde.", action: "Renunță la modificări", danger: true }))) setEditing(null);
+  };
+  const remove = async (row: Row) => {
+    if (await confirm({ title: `Ștergeți „${nameOf(row)}”?`, text: "Ștergerea este definitivă.", action: "Șterge", danger: true })) void act(() => request("DELETE", `admin/${p.endpoint}/${row.id}`), "Elementul a fost șters.");
   };
   const move = (index: number, by: number) => {
     const ids = data!.items.map((x) => x.id);
@@ -53,62 +65,74 @@ export function ResourcePage(p: ResourceProps) {
 
   return (
     <>
-      <PageTitle title={p.title} text={p.text}>
+      <PageTitle title={p.title} text={p.text} back={p.back}>
         <button type="button" className="btn-primary" onClick={() => setEditing({})}><Plus className="size-4" aria-hidden />Adaugă {p.singular}</button>
       </PageTitle>
-      <div className="mb-4 flex flex-wrap gap-3">
-        <input type="search" className="input max-w-xs" placeholder="Caută…" aria-label="Caută" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-        {p.statusFilter && (
-          <select className="input max-w-44" aria-label="Filtrează după stare" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-            <option value="">Toate stările</option><option value="Draft">Ciorne</option><option value="Published">Publicate</option><option value="Archived">Arhivate</option>
-          </select>
+      <div className="card">
+        <div className="flex flex-wrap items-center gap-3 border-b border-ink/12 p-3">
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+            <input type="search" className="input !pl-9" placeholder="Caută…" aria-label="Caută" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+          </div>
+          {p.statusFilter && (
+            <select className="input !w-auto" aria-label="Filtrează după stare" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+              <option value="">Toate stările</option><option value="Draft">Ciorne</option><option value="Published">Publicate</option><option value="Archived">Arhivate</option>
+            </select>
+          )}
+          {data && data.total > 0 && <p className="ml-auto text-sm text-muted">{plural(data.total, "rezultat", "rezultate")}</p>}
+        </div>
+        {error ? <div className="p-4"><ErrorNote error={error} /></div> : !data ? <div className="p-4"><Loading /></div> : data.items.length === 0 ? (
+          term || status ? <Empty icon={Search} title="Niciun rezultat" text="Încercați alt cuvânt sau altă stare." />
+            : <Empty title="Nu există încă nimic aici" text={`Începeți cu butonul „Adaugă ${p.singular}”.`} />
+        ) : (
+          <table className="data-table">
+            <thead>
+              <tr>
+                {p.columns.map((c) => (
+                  <th key={c.label} scope="col" aria-sort={sort === c.sort && c.sort ? "ascending" : sort === `-${c.sort}` ? "descending" : undefined}>
+                    {c.sort ? (
+                      <button type="button" className="flex cursor-pointer items-center gap-1 hover:text-ink" onClick={() => setSort(sort === c.sort ? `-${c.sort}` : c.sort!)}>
+                        {c.label}{sort === c.sort ? <ArrowUp className="size-3.5" aria-hidden /> : sort === `-${c.sort}` ? <ArrowDown className="size-3.5" aria-hidden /> : <ChevronsUpDown className="size-3.5 opacity-60" aria-hidden />}
+                      </button>
+                    ) : c.label}
+                  </th>
+                ))}
+                <th scope="col"><span className="sr-only">Acțiuni</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.map((row, i) => (
+                <tr key={row.id}>
+                  {p.columns.map((c, n) => (
+                    <td key={c.label} data-label={c.label}>
+                      {/* The first column opens the row, unless it already links to a page of its own. */}
+                      {n === 0 && !p.rowActions ? <button type="button" className="cursor-pointer text-left hover:underline" onClick={() => setEditing(row)}>{c.render(row)}</button> : c.render(row)}
+                    </td>
+                  ))}
+                  <td>
+                    <div className="flex flex-1 items-center gap-0.5 md:justify-end">
+                      {p.rowActions?.(row)}
+                      {p.onReorder && !term && (
+                        <>
+                          <button type="button" className="btn-icon" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Mută mai sus" title="Mută mai sus"><ArrowUp className="size-4" aria-hidden /></button>
+                          <button type="button" className="btn-icon" disabled={i === data.items.length - 1} onClick={() => move(i, 1)} aria-label="Mută mai jos" title="Mută mai jos"><ArrowDown className="size-4" aria-hidden /></button>
+                        </>
+                      )}
+                      <button type="button" className="btn-icon" onClick={() => setEditing(row)} aria-label={`Modifică ${nameOf(row)}`} title="Modifică"><Pencil className="size-4" aria-hidden /></button>
+                      {can("delete") && <button type="button" className="btn-icon hover:!bg-rose-50 hover:!text-rose-700" onClick={() => remove(row)} aria-label={`Șterge ${nameOf(row)}`} title="Șterge"><Trash2 className="size-4" aria-hidden /></button>}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
-
-      {error ? <ErrorNote error={error} /> : !data ? <Loading /> : (
-        <>
-          <div className="card overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-ink/10 bg-lavender-soft">
-                <tr>
-                  {p.columns.map((c) => (
-                    <th key={c.label} scope="col" className="px-4 py-3 font-bold">
-                      {c.sort ? <button type="button" className="cursor-pointer" onClick={() => setSort(sort === c.sort ? `-${c.sort}` : c.sort!)}>{c.label} {sort === c.sort ? "↑" : sort === `-${c.sort}` ? "↓" : "↕"}</button> : c.label}
-                    </th>
-                  ))}
-                  <th scope="col" className="px-4 py-3 text-right font-bold">Acțiuni</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.length === 0 && <tr><td colSpan={p.columns.length + 1} className="px-4 py-10 text-center text-muted">Nu există elemente.</td></tr>}
-                {data.items.map((row, i) => (
-                  <tr key={row.id} className="border-b border-ink/5 last:border-0 hover:bg-paper">
-                    {p.columns.map((c) => <td key={c.label} className="px-4 py-3 align-middle">{c.render(row)}</td>)}
-                    <td className="px-4 py-2">
-                      <div className="flex justify-end gap-1">
-                        {p.onReorder && !term && (
-                          <>
-                            <button type="button" className="btn-secondary btn-sm !px-2" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Mută mai sus"><ArrowUp className="size-4" aria-hidden /></button>
-                            <button type="button" className="btn-secondary btn-sm !px-2" disabled={i === data.items.length - 1} onClick={() => move(i, 1)} aria-label="Mută mai jos"><ArrowDown className="size-4" aria-hidden /></button>
-                          </>
-                        )}
-                        {p.rowActions?.(row)}
-                        <button type="button" className="btn-secondary btn-sm !px-2.5" onClick={() => setEditing(row)} aria-label="Modifică"><Pencil className="size-4" aria-hidden /></button>
-                        {can("delete") && <button type="button" className="btn-secondary btn-sm !px-2.5 !text-rose-700" onClick={() => remove(row)} aria-label="Șterge"><Trash2 className="size-4" aria-hidden /></button>}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager page={page} totalPages={data.totalPages} onPage={setPage} />
-        </>
-      )}
+      {data && <Pager page={page} totalPages={data.totalPages} onPage={setPage} />}
 
       {editing && (
-        <Modal title={`${editing.id ? "Modifică" : "Adaugă"} ${p.singular}`} onClose={() => setEditing(null)}>
-          <ResourceForm endpoint={p.endpoint} fields={p.fields} row={editing} extra={p.extra} onDone={() => setEditing(null)} />
+        <Modal title={`${editing.id ? "Modifică" : "Adaugă"} ${p.singular}`} onClose={close}>
+          <ResourceForm endpoint={p.endpoint} fields={p.fields} row={editing} extra={p.extra} dirty={dirty} onCancel={close} onDone={() => setEditing(null)} />
         </Modal>
       )}
     </>

@@ -7,7 +7,7 @@ import { request } from "@/services/browser";
 import type { Paged } from "@/types";
 import { useAction, useCan, useToast } from "./context";
 import type { MediaItem } from "./types";
-import { Badge, ErrorNote, Loading, Modal, Pager } from "./ui";
+import { Badge, Empty, ErrorNote, Loading, Modal, Pager } from "./ui";
 
 const accept = { Image: "image/jpeg,image/png,image/webp", Video: "video/mp4,video/webm", Document: "application/pdf" };
 
@@ -45,10 +45,10 @@ export function Uploader({ kind, onUploaded }: { kind?: MediaItem["kind"]; onUpl
     <div className="mb-5">
       <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); void upload([...e.dataTransfer.files]); }}
-        className={cx("flex cursor-pointer flex-col items-center gap-1 rounded-3xl border-2 border-dashed p-6 text-center", over ? "border-brand bg-lavender-soft" : "border-lavender bg-white")}>
-        <Upload className="size-7 text-brand" aria-hidden />
-        <span className="font-bold">{progress || "Trageți fișierele aici sau apăsați pentru a alege"}</span>
-        <span className="text-xs text-muted">JPG, PNG, WEBP (15 MB) · MP4, WEBM (200 MB) · PDF (20 MB)</span>
+        className={cx("flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border-2 border-dashed p-4 focus-within:border-brand sm:p-5", over ? "border-brand bg-lavender-soft" : "border-ink/20 bg-white hover:border-brand")}>
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand text-white"><Upload className="size-5" aria-hidden /></span>
+        <span className="min-w-0 flex-1"><span className="block font-semibold" aria-live="polite">{progress || "Trageți fișierele aici sau apăsați pentru a alege"}</span>
+        <span className="block text-[13px] text-muted">JPG, PNG, WEBP (15 MB) · MP4, WEBM (200 MB) · PDF (20 MB)</span></span>
         <input type="file" multiple className="sr-only" disabled={!!progress} accept={kind ? accept[kind] : Object.values(accept).join(",")}
           onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ""; }} />
       </label>
@@ -86,21 +86,21 @@ export function MediaPicker({ kind, multiple, onPick, onClose }:
     setSelected((s) => (s.some((x) => x.id === item.id) ? s.filter((x) => x.id !== item.id) : [...s, item]));
   };
   return (
-    <Modal title="Bibliotecă media" onClose={onClose} wide>
+    <Modal title="Bibliotecă media" onClose={onClose} kind="wide">
       <Uploader kind={kind} onUploaded={(items) => (multiple ? setSelected((s) => [...s, ...items]) : onPick([items[0]]))} />
       <input type="search" className="input mb-4" placeholder="Caută după titlu…" aria-label="Caută în bibliotecă" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
       {error ? <ErrorNote error={error} /> : !data ? <Loading /> : (
         <>
-          {data.items.length === 0 && <p className="text-center text-muted">Nu există fișiere.</p>}
+          {data.items.length === 0 && <Empty title="Nu există fișiere" text="Încărcați primul fișier mai sus." />}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
             {data.items.map((m) => {
               const on = selected.some((x) => x.id === m.id);
               return (
                 <li key={m.id}>
-                  <button type="button" aria-pressed={on} onClick={() => toggle(m)} className={cx("card w-full cursor-pointer overflow-hidden text-left", on && "ring-4 !ring-brand")}>
+                  <button type="button" aria-pressed={on} onClick={() => toggle(m)} className={cx("card w-full cursor-pointer overflow-hidden text-left", on && "!border-brand ring-2 ring-brand")}>
                     <Thumb item={m} className="aspect-square w-full" />
-                    <span className="block truncate px-2 pt-1 text-xs font-bold">{m.title}</span>
-                    <span className="block px-2 pb-2"><Badge value={m.approvalStatus} /></span>
+                    <span className="block truncate px-2.5 pb-1 pt-2 text-sm font-semibold">{m.title}</span>
+                    <span className="block px-2.5 pb-2.5"><Badge value={m.approvalStatus} /></span>
                   </button>
                 </li>
               );
@@ -110,7 +110,7 @@ export function MediaPicker({ kind, multiple, onPick, onClose }:
         </>
       )}
       {multiple && (
-        <div className="sticky bottom-0 mt-4 flex justify-end bg-paper py-2">
+        <div className="sticky bottom-0 mt-4 flex justify-end border-t border-ink/12 bg-white py-3">
           <button type="button" className="btn-primary" disabled={!selected.length} onClick={() => onPick(selected)}>Adaugă ({selected.length})</button>
         </div>
       )}
@@ -126,9 +126,9 @@ export function MediaField({ kind, value, onChange }: { kind: "Image" | "Documen
   });
   return (
     <div className="flex items-center gap-3">
-      {value && data ? <Thumb item={data} className="size-20 rounded-2xl" /> : <span className="grid size-20 place-items-center rounded-2xl bg-ink/5 text-xs text-muted">{value ? "…" : "Niciunul"}</span>}
+      {value && data ? <Thumb item={data} className="size-20 rounded-lg" /> : <span className="grid size-20 place-items-center rounded-lg bg-ink/5 text-xs text-muted">{value ? "…" : "Niciunul"}</span>}
       <div className="space-y-1">
-        {value && data && <p className="text-sm font-bold">{data.title} <Badge value={data.approvalStatus} /></p>}
+        {value && data && <p className="text-sm font-semibold">{data.title} <Badge value={data.approvalStatus} /></p>}
         <div className="flex gap-2">
           <button type="button" className="btn-secondary btn-sm" onClick={() => setOpen(true)}>Alege</button>
           {!!value && <button type="button" className="btn-secondary btn-sm" onClick={() => onChange(null)}>Elimină</button>}

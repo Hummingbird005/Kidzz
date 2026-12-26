@@ -1,10 +1,11 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { request } from "@/services/browser";
 import { useAction, useCan, useMe } from "./context";
 import { MediaPicker } from "./media";
-import { ErrorNote, Loading, Modal, PageTitle } from "./ui";
+import { Badge, ErrorNote, FormActions, Loading, Modal, PageTitle, useConfirm } from "./ui";
 
 interface Setting { key: string; section: string; label: string; type: string; value: string; maxLength: number; preview: string | null }
 
@@ -17,16 +18,22 @@ export function SettingsPage() {
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
   const dirty = Object.keys(changes).length;
+  const sections = [...new Set(data.map((s) => s.section))];
   const set = (key: string, value: string) => setChanges((c) => ({ ...c, [key]: value }));
 
   return (
     <form onSubmit={async (e) => { e.preventDefault(); if (await act(() => request("PUT", "admin/settings", changes), "Setările au fost salvate.")) setChanges({}); }}>
-      <PageTitle title="Configurări site" text="Textele, imaginile și datele de contact afișate pe site. Imaginile apar doar după aprobare în biblioteca media.">
-        <button type="submit" className="btn-primary" disabled={!dirty}>Salvează{dirty ? ` (${dirty})` : ""}</button>
-      </PageTitle>
-      {[...new Set(data.map((s) => s.section))].map((section) => (
-        <fieldset key={section} className="card mb-5 grid gap-4 p-5 md:grid-cols-2">
-          <legend className="float-left mb-2 font-display text-lg font-bold md:col-span-2">{section}</legend>
+      <PageTitle title="Configurări site" text="Textele, imaginile și datele de contact afișate pe site. Imaginile apar doar după aprobare în biblioteca media." />
+      <div className="gap-8 xl:grid xl:grid-cols-[12rem_1fr]">
+      <nav aria-label="Secțiuni" className="mb-5 xl:mb-0">
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 xl:sticky xl:top-8 xl:block xl:space-y-1">
+          {sections.map((section, i) => <li key={section}><a href={`#sectiune-${i}`} className="block py-1.5 font-medium text-muted hover:text-brand hover:underline">{section}</a></li>)}
+        </ul>
+      </nav>
+      <div className="min-w-0">
+      {sections.map((section, i) => (
+        <fieldset key={section} id={`sectiune-${i}`} className="card mb-6 grid scroll-mt-20 gap-x-5 gap-y-4 p-5 sm:p-6 md:grid-cols-2 lg:scroll-mt-8">
+          <legend className="float-left mb-1 font-display text-xl font-bold md:col-span-2">{section}</legend>
           {data.filter((s) => s.section === section).map((s) => {
             const value = changes[s.key] ?? s.value;
             const preview = changes[s.key] === undefined ? s.preview : previews[s.key];
@@ -35,14 +42,14 @@ export function SettingsPage() {
                 <label className="label" htmlFor={s.key}>{s.label}</label>
                 {s.type === "Video" ? (
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-ink/5 px-3 py-1 text-sm font-bold">{value ? "Film ales" : "Niciun film"}</span>
+                    <Badge value={value ? "Film ales" : "Niciun film"} />
                     <button id={s.key} type="button" className="btn-secondary btn-sm" onClick={() => setPicking(s)}>Alege filmul</button>
                     {value && <button type="button" className="btn-secondary btn-sm" onClick={() => set(s.key, "")}>Elimină</button>}
                   </div>
                 ) : s.type === "Image" ? (
                   <div className="flex items-center gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {value && preview ? <img src={preview} alt="" className="size-20 rounded-2xl object-cover" /> : <span className="grid size-20 place-items-center rounded-2xl bg-ink/5 text-xs text-muted">Implicit</span>}
+                    {value && preview ? <img src={preview} alt="" className="size-20 rounded-lg object-cover" /> : <span className="grid size-20 place-items-center rounded-lg bg-ink/6 text-[13px] text-muted">Implicit</span>}
                     <button id={s.key} type="button" className="btn-secondary btn-sm" onClick={() => setPicking(s)}>Alege imaginea</button>
                     {value && <button type="button" className="btn-secondary btn-sm" onClick={() => set(s.key, "")}>Elimină</button>}
                   </div>
@@ -56,6 +63,15 @@ export function SettingsPage() {
           })}
         </fieldset>
       ))}
+      </div>
+      </div>
+      {dirty > 0 && (
+        <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-end gap-3 rounded-xl bg-ink py-3 pl-5 pr-3 text-white shadow-lift">
+          <p className="mr-auto font-medium" role="status">{dirty === 1 ? "O modificare nesalvată" : `${dirty} modificări nesalvate`}</p>
+          <button type="button" className="btn-secondary !text-ink" onClick={() => setChanges({})}>Renunță</button>
+          <button type="submit" className="btn-primary">Salvează ({dirty})</button>
+        </div>
+      )}
       {picking && <MediaPicker kind={picking.type === "Video" ? "Video" : "Image"} onClose={() => setPicking(null)}
         onPick={([m]) => { set(picking.key, m.publicId); setPreviews((p) => ({ ...p, [picking.key]: m.thumbUrl })); setPicking(null); }} />}
     </form>
@@ -71,12 +87,17 @@ export function UsersPage() {
   const me = useMe();
   const can = useCan();
   const act = useAction();
+  const confirm = useConfirm();
   const [editing, setEditing] = useState<(User & { password?: string }) | null>(null);
   const { data, error } = useQuery({ queryKey: ["users"], enabled: can("users"), queryFn: () => request<User[]>("GET", "admin/users") });
   if (!can("users")) return <ErrorNote error={new Error("Doar SuperAdmin poate gestiona utilizatorii.")} />;
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
 
+  const remove = async (u: User) => {
+    if (await confirm({ title: `Ștergeți contul „${u.displayName}”?`, text: "Persoana nu se va mai putea autentifica. Pentru o oprire temporară, dezactivați contul.", action: "Șterge contul", danger: true }))
+      void act(() => request("DELETE", `admin/users/${u.id}`), "Cont șters.");
+  };
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const { id, ...body } = editing!;
@@ -86,19 +107,21 @@ export function UsersPage() {
   return (
     <>
       <PageTitle title="Utilizatori și roluri" text="Admin gestionează conținutul; Editor lucrează doar în modulele bifate și nu poate publica sau șterge. Pentru a alege imagini, bifați și „Fotografii și video”.">
-        <button type="button" className="btn-primary" onClick={() => setEditing(empty)}>Adaugă utilizator</button>
+        <button type="button" className="btn-primary" onClick={() => setEditing(empty)}><Plus className="size-4" aria-hidden />Adaugă utilizator</button>
       </PageTitle>
-      <div className="card overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-lavender-soft"><tr>{["Nume", "Email", "Rol", "Stare", ""].map((h, i) => <th key={i} scope="col" className="px-4 py-3">{h || <span className="sr-only">Acțiuni</span>}</th>)}</tr></thead>
+      <div className="card">
+        <table className="data-table">
+          <thead><tr>{["Nume", "Email", "Rol", "Stare", ""].map((h, i) => <th key={i} scope="col">{h || <span className="sr-only">Acțiuni</span>}</th>)}</tr></thead>
           <tbody>
             {data.map((u) => (
-              <tr key={u.id} className="border-t border-ink/5">
-                <td className="px-4 py-3 font-bold">{u.displayName}</td><td className="px-4 py-3">{u.email}</td><td className="px-4 py-3">{u.role}</td>
-                <td className="px-4 py-3">{u.isActive ? "Activ" : "Dezactivat"}</td>
-                <td className="px-4 py-2 text-right">
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => setEditing(u)}>Modifică</button>
-                  {u.id !== me.id && <button type="button" className="btn-secondary btn-sm ml-2 !text-rose-700" onClick={() => window.confirm("Ștergeți contul?") && act(() => request("DELETE", `admin/users/${u.id}`), "Cont șters.")}>Șterge</button>}
+              <tr key={u.id}>
+                <td className="font-semibold">{u.displayName}</td><td data-label="Email">{u.email}</td><td data-label="Rol">{u.role}</td>
+                <td data-label="Stare"><Badge value={u.isActive ? "Active" : "Inactive"} /></td>
+                <td>
+                  <div className="flex flex-1 gap-0.5 md:justify-end">
+                    <button type="button" className="btn-icon" aria-label={`Modifică ${u.displayName}`} title="Modifică" onClick={() => setEditing(u)}><Pencil className="size-4" aria-hidden /></button>
+                    {u.id !== me.id && <button type="button" className="btn-icon hover:!bg-rose-50 hover:!text-rose-700" aria-label={`Șterge ${u.displayName}`} title="Șterge" onClick={() => remove(u)}><Trash2 className="size-4" aria-hidden /></button>}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -107,12 +130,12 @@ export function UsersPage() {
       </div>
       {editing && (
         <Modal title={editing.id ? "Modifică utilizator" : "Utilizator nou"} onClose={() => setEditing(null)}>
-          <form onSubmit={save} className="space-y-4">
+          <form onSubmit={save} className="flex flex-1 flex-col gap-5">
             <label className="block"><span className="label">Nume afișat</span><input className="input" required maxLength={100} value={editing.displayName} onChange={(e) => setEditing({ ...editing, displayName: e.target.value })} /></label>
             <label className="block"><span className="label">Email</span><input className="input" type="email" required value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} /></label>
             <label className="block"><span className="label">{editing.id ? "Parolă nouă (opțional)" : "Parolă"}</span>
               <input className="input" type="password" autoComplete="new-password" minLength={12} required={!editing.id} value={editing.password ?? ""} onChange={(e) => setEditing({ ...editing, password: e.target.value })} />
-              <span className="mt-1 block text-xs text-muted">Minim 12 caractere, cu literă mare, literă mică, cifră și simbol.</span></label>
+              <span className="mt-1 block text-[13px] text-muted">Minim 12 caractere, cu literă mare, literă mică, cifră și simbol.</span></label>
             <label className="block"><span className="label">Rol</span><select className="input" value={editing.role} onChange={(e) => setEditing({ ...editing, role: e.target.value })}><option>Editor</option><option>Admin</option><option>SuperAdmin</option></select></label>
             {editing.role === "Editor" && (
               <fieldset><legend className="label">Module permise</legend><div className="grid grid-cols-2 gap-2">
@@ -122,8 +145,8 @@ export function UsersPage() {
                 ))}
               </div></fieldset>
             )}
-            <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-brand" checked={editing.isActive} onChange={(e) => setEditing({ ...editing, isActive: e.target.checked })} />Cont activ</label>
-            <div className="flex justify-end gap-3"><button type="button" className="btn-secondary" onClick={() => setEditing(null)}>Renunță</button><button type="submit" className="btn-primary">Salvează</button></div>
+            <label className="flex items-center gap-2 font-semibold"><input type="checkbox" className="size-5 accent-brand" checked={editing.isActive} onChange={(e) => setEditing({ ...editing, isActive: e.target.checked })} />Cont activ</label>
+            <FormActions onCancel={() => setEditing(null)} />
           </form>
         </Modal>
       )}
