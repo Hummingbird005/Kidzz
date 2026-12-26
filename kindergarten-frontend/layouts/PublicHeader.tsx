@@ -25,8 +25,9 @@ export function PublicHeader({ name, logo }: { name: string; logo?: string }) {
   }, []);
 
   return (
-    <header className={cx("sticky top-0 z-40 transition-shadow", scrolled || open ? "bg-cream/95 shadow-soft backdrop-blur" : "bg-cream")}>
-      <div className="container-page flex h-18 items-center justify-between gap-4 !max-w-7xl">
+    <header className="sticky top-0 z-40 px-3 pt-3">
+      <div className={cx("mx-auto max-w-7xl border border-white/70 backdrop-blur-md transition-all", open ? "rounded-3xl bg-cream/95" : "rounded-full", scrolled || open ? "bg-cream/90 shadow-lift" : "bg-white/60 shadow-soft")}>
+      <div className="flex h-18 items-center justify-between gap-4 pl-4 pr-3">
         <Link href="/" aria-label={`${name} – pagina principală`}><Logo name={name} src={logo} /></Link>
         <nav aria-label="Meniu principal" className="hidden items-center gap-0.5 xl:flex">
           {nav.map((item) => (
@@ -48,7 +49,7 @@ export function PublicHeader({ name, logo }: { name: string; logo?: string }) {
         {open && (
           <motion.nav id="meniu-mobil" aria-label="Meniu mobil" className="overflow-hidden xl:hidden"
             initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
-            <ul className="container-page grid max-h-[75vh] gap-1 overflow-y-auto pb-5 sm:grid-cols-2">
+            <ul className="grid max-h-[75vh] px-3 gap-1 overflow-y-auto pb-5 sm:grid-cols-2">
               {[...nav, { href: "/contact", label: "Contact" }].map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={cx("block rounded-2xl px-4 py-3 font-bold", active(item.href) ? "bg-lavender" : "bg-white")}>{item.label}</Link>
@@ -58,6 +59,7 @@ export function PublicHeader({ name, logo }: { name: string; logo?: string }) {
           </motion.nav>
         )}
       </AnimatePresence>
+      </div>
     </header>
   );
 }

@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Kindergarten.Application.Modules;
 
-public enum SettingType { Text, TextArea, Email, Url, Image }
+public enum SettingType { Text, TextArea, Email, Url, Image, Video }
 public sealed record SettingDefinition(string Key, string Section, string Label, SettingType Type, string Default = "", int MaxLength = 300);
 public sealed record SettingDto(string Key, string Section, string Label, string Type, string Value, int MaxLength, string? Preview);
 
@@ -35,6 +35,7 @@ public static class SettingsCatalog
         T("home.hero.subtitle", "Pagina principală", "Mesaj de bun venit", "Bine ați venit!"),
         A("home.hero.text", "Pagina principală", "Text de prezentare", "Învățăm prin joacă, într-un loc cald și sigur, alături de educatoare care cunosc fiecare copil pe nume."),
         I("home.hero.image", "Pagina principală", "Banner (imagine)"),
+        new("home.video", "Pagina principală", "Film de prezentare (MP4 sau WEBM)", SettingType.Video),
         A("home.about.text", "Pagina principală", "Despre grădiniță (pagina principală)", "Suntem o comunitate mică și prietenoasă, unde curiozitatea este încurajată, iar fiecare copil are timp să descopere în ritmul lui."),
         I("home.about.image", "Pagina principală", "Fotografie „Despre noi”"),
         A("about.intro", "Despre noi", "Prezentare", "Grădinița noastră oferă un mediu educațional cald, în care joaca, mișcarea și creativitatea merg mână în mână."),
@@ -62,17 +63,18 @@ public sealed class SiteSettingsService(IAppDbContext db, IClock clock)
         return SettingsCatalog.All.ToDictionary(d => d.Key, d => stored.GetValueOrDefault(d.Key, d.Default));
     }
 
-    /// <summary>Image settings resolve to a URL, or "" when the picture is not cleared for publication.</summary>
+    /// <summary>Image and video settings resolve to a URL, or "" when the picture is not cleared for publication.</summary>
     public async Task<Dictionary<string, string>> PublicAsync(CancellationToken ct)
     {
         var values = await ValuesAsync(ct);
-        foreach (var d in SettingsCatalog.All.Where(d => d.Type == SettingType.Image))
+        foreach (var d in SettingsCatalog.All.Where(d => d.Type is SettingType.Image or SettingType.Video))
         {
             if (!Guid.TryParse(values[d.Key], out var id)) { values[d.Key] = ""; continue; }
             var asset = await db.MediaAssets.AsNoTracking().Include(m => m.Consents).ThenInclude(c => c.MediaConsent)
                 .FirstOrDefaultAsync(m => m.PublicId == id, ct);
             var blocked = asset is null || !MediaRules.IsCleared(asset, clock.Today) ||
-                await db.GalleryImages.AnyAsync(i => i.MediaAssetId == asset.Id && i.Gallery.Visibility != GalleryVisibility.Public, ct);
+                await db.GalleryImages.AnyAsync(i => i.MediaAssetId == asset.Id && i.Gallery.Visibility != GalleryVisibility.Public, ct) ||
+                await db.GalleryVideos.AnyAsync(v => v.MediaAssetId == asset.Id && v.Gallery.Visibility != GalleryVisibility.Public, ct);
             values[d.Key] = blocked ? "" : ImageDto.UrlFor(id);
         }
         return values;
@@ -101,6 +103,9 @@ public sealed class SiteSettingsService(IAppDbContext db, IClock clock)
             else if (d.Type == SettingType.Image && !(Guid.TryParse(value, out var id) &&
                 await db.MediaAssets.AnyAsync(m => m.PublicId == id && m.Kind == MediaKind.Image, ct)))
                 errors.Add(new(key, $"{d.Label}: imaginea nu există."));
+            else if (d.Type == SettingType.Video && !(Guid.TryParse(value, out var videoId) &&
+                await db.MediaAssets.AnyAsync(m => m.PublicId == videoId && m.Kind == MediaKind.Video, ct)))
+                errors.Add(new(key, $"{d.Label}: videoclipul nu există."));
         }
         if (errors.Count > 0) throw new ValidationException(errors);
 

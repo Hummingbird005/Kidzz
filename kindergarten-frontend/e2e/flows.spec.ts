@@ -247,3 +247,17 @@ test("Romanian letters come from the same font as the rest of the text", async (
     expect(fonts[0].familyName, selector).toContain("Nunito");
   }
 });
+
+test("the animated day can be paused and stepped through", async ({ page }) => {
+  await page.goto("/");
+  const step = page.getByRole("button", { name: /^12:00 / });
+  await step.scrollIntoViewIfNeeded();
+  // Tests run with reduced motion, so the story waits for the visitor to start it.
+  await page.getByRole("button", { name: "Pornește povestea" }).click();
+  await page.getByRole("button", { name: "Oprește povestea" }).click();
+  await step.click();
+  await expect(step).toHaveAttribute("aria-current", "step");
+  await page.waitForTimeout(4500); // longer than one scene: it must stay where it was left
+  await expect(step).toHaveAttribute("aria-current", "step");
+  await expect(page.getByRole("button", { name: "Pornește povestea" })).toBeVisible();
+});

@@ -12,7 +12,7 @@ export function SettingsPage() {
   const act = useAction();
   const { data, error } = useQuery({ queryKey: ["settings"], queryFn: () => request<Setting[]>("GET", "admin/settings") });
   const [changes, setChanges] = useState<Record<string, string>>({});
-  const [picking, setPicking] = useState<string | null>(null);
+  const [picking, setPicking] = useState<Setting | null>(null);
   const [previews, setPreviews] = useState<Record<string, string>>({});
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
@@ -33,11 +33,17 @@ export function SettingsPage() {
             return (
               <div key={s.key} className={s.type === "TextArea" ? "md:col-span-2" : undefined}>
                 <label className="label" htmlFor={s.key}>{s.label}</label>
-                {s.type === "Image" ? (
+                {s.type === "Video" ? (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="rounded-full bg-ink/5 px-3 py-1 text-sm font-bold">{value ? "Film ales" : "Niciun film"}</span>
+                    <button id={s.key} type="button" className="btn-secondary btn-sm" onClick={() => setPicking(s)}>Alege filmul</button>
+                    {value && <button type="button" className="btn-secondary btn-sm" onClick={() => set(s.key, "")}>Elimină</button>}
+                  </div>
+                ) : s.type === "Image" ? (
                   <div className="flex items-center gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {value && preview ? <img src={preview} alt="" className="size-20 rounded-2xl object-cover" /> : <span className="grid size-20 place-items-center rounded-2xl bg-ink/5 text-xs text-muted">Implicit</span>}
-                    <button id={s.key} type="button" className="btn-secondary btn-sm" onClick={() => setPicking(s.key)}>Alege imaginea</button>
+                    <button id={s.key} type="button" className="btn-secondary btn-sm" onClick={() => setPicking(s)}>Alege imaginea</button>
                     {value && <button type="button" className="btn-secondary btn-sm" onClick={() => set(s.key, "")}>Elimină</button>}
                   </div>
                 ) : s.type === "TextArea" ? (
@@ -50,7 +56,8 @@ export function SettingsPage() {
           })}
         </fieldset>
       ))}
-      {picking && <MediaPicker kind="Image" onClose={() => setPicking(null)} onPick={([m]) => { set(picking, m.publicId); setPreviews((p) => ({ ...p, [picking]: m.thumbUrl })); setPicking(null); }} />}
+      {picking && <MediaPicker kind={picking.type === "Video" ? "Video" : "Image"} onClose={() => setPicking(null)}
+        onPick={([m]) => { set(picking.key, m.publicId); setPreviews((p) => ({ ...p, [picking.key]: m.thumbUrl })); setPicking(null); }} />}
     </form>
   );
 }

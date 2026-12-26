@@ -75,3 +75,16 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
+
+/* Landing page */
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes blob { 0%, 100% { transform: translate(0, 0) scale(1); border-radius: 42% 58% 55% 45% / 48% 44% 56% 52%; } 50% { transform: translate(4%, -5%) scale(1.12); border-radius: 58% 42% 40% 60% / 55% 60% 40% 45%; } }
+@keyframes wordup { from { transform: translateY(0.6em) rotate(3deg); } to { transform: none; } }
+@keyframes pan { to { background-position: 200% center; } }
+.anim-marquee { animation: marquee 30s linear infinite; }
+.marquee:hover .anim-marquee { animation-play-state: paused; }
+.anim-blob { animation: blob 14s ease-in-out infinite; }
+.anim-word { display: inline-block; animation: wordup 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* Dark stops only, so the large headline keeps its contrast while the colours travel. */
+.text-gradient { background: linear-gradient(90deg, #5b4bb7, #b0306f, #a84b12, #b0306f, #5b4bb7); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: pan 7s linear infinite; }
+.glass { @apply rounded-3xl border border-white/70 bg-white/75 shadow-soft backdrop-blur-md; }

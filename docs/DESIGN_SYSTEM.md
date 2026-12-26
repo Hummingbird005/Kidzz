@@ -10,3 +10,9 @@ Direcție: *playful, modern, warm, premium, educational*. Sursa de adevăr: `kin
   Decor: nor, stea, floare, curcubeu, val.
 - **Mișcare:** plutire lentă, apariție la scroll (Motion), ridicare la hover. Totul respectă `prefers-reduced-motion`.
   GSAP nu este folosit: nicio animație de aici nu îl justifică.
+
+## Pagina principală
+
+- Hero cu titlu animat și parallax, bandă cu valorile, povestea animată „O zi la grădiniță” (din orarul publicat), filmul de prezentare și grilă de informații.
+- Filmul se alege din CMS, la Setări → Pagina principală, și respectă aceleași reguli de aprobare și consimțământ ca fotografiile.
+- Cu „mișcare redusă” activată, animațiile se opresc, iar povestea pornește doar la cerere.

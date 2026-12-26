@@ -274,6 +274,25 @@ public class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task PresentationVideoIsShownOnlyWithConsentOrWithoutChildren()
+    {
+        var admin = await api.SignInAsync(SuperEmail);
+        var bytes = new byte[2048];
+        "ftypisom"u8.CopyTo(bytes.AsSpan(4));
+        var media = (await ReadAsync(await admin.PostAsync("/api/v1/admin/media", Upload(bytes, "film.mp4", "video/mp4"))))[0];
+        var (id, publicId) = (media.GetProperty("id").GetInt32(), media.GetProperty("publicId").GetString()!);
+        (await admin.PutAsJsonAsync("/api/v1/admin/settings", new Dictionary<string, string> { ["home.video"] = publicId })).EnsureSuccessStatusCode();
+        await ReadAsync(await admin.PostAsJsonAsync("/api/v1/admin/media/approval", new { ids = new[] { id }, status = "Approved" }));
+
+        async Task<string?> Shown() => (await api.CreateClient().GetFromJsonAsync<JsonElement>("/api/v1/site-settings")).GetProperty("home.video").GetString();
+        Assert.Equal("", await Shown()); // children by default, no consent
+
+        await ReadAsync(await admin.PutAsJsonAsync($"/api/v1/admin/media/{id}",
+            new { title = "Film", altText = "", containsChildren = false, consentIds = Array.Empty<int>() }));
+        Assert.Contains(publicId, await Shown());
+    }
+
+    [Fact]
     public async Task ContactFormIsStoredAuditedAndRateLimited()
     {
         var anonymous = api.CreateClient();
